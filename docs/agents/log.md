@@ -12,3 +12,4 @@
 
 - [2026-11-29 KST] [Phase 0 / -] 프로젝트 초기 세팅 | 담당: Claude(오케스트레이터) | 상태: 완료 | 산출물: `CLAUDE.md`, `docs/agents/`, `prompts/`
 - [2026-11-29 KST] [Phase 0 / -] 현황 분석 수행 (feeder/lfm-server/admin-server 병렬 분석 후 종합) | 담당: Claude | 상태: 승인요청 | 산출물: `docs/agents/phase0/현황분석.md`
+- [2026-11-29 KST] [Phase 0 / -] 사용자 추가 지시 2건 반영: (1) P1 본질은 Lab→Field 격차(양자화 손실 가설 제외), (2) v4 궁극 목적은 "사전학습→학습→릴리스→현장테스트" 반복 품질 개선 플랫폼 | 담당: Claude | 상태: 승인요청 (재검토) | 산출물: `docs/agents/phase0/현황분석.md` 개정본
