@@ -15,3 +15,11 @@ class ProcessingService:
         self.session.execute(text("INSERT INTO image_quality(quality_id,image_id,policy_version,metrics,decision,reason_codes) VALUES(:id,:image,:policy,:metrics,:decision,:reasons)"), {"id": quality_id, "image": image_id, "policy": policy_version, "metrics": json.dumps(metrics), "decision": decision, "reasons": json.dumps(reason_codes)})
         record_state(self.session, run_id or image_id, "image_quality", quality_id, "received", decision, "quality_evaluated", f"quality:{quality_id}")
         return {"quality_id": quality_id, "image_id": image_id, "decision": decision, "isolation_candidate": decision == "isolate"}
+
+    def evaluate_image_bytes(self, image_id: str, policy_version: str, image_bytes: bytes, policy: dict, run_id: str | None = None) -> dict:
+        """바이트에서 지표를 실측하고 image_quality 이력으로 저장한다."""
+        from .quality_metrics import measure_blur, measure_brightness, measure_noise
+        metrics={"blur_variance":measure_blur(image_bytes),"brightness":measure_brightness(image_bytes),"noise":measure_noise(image_bytes)}
+        decision,reasons=classify_quality(image_bytes,policy)
+        result=self.evaluate_quality(image_id,policy_version,metrics,decision,reasons,run_id)
+        return {**result,"metrics":metrics,"reason_codes":reasons}
