@@ -41,3 +41,8 @@
 - [2026-11-29 KST] [Phase 2 / Cycle 2-쟁점별] 🎊 **7개 쟁점 전원 완료** | V-1 치명 7건 모두 설계 공백 메꿔짐 | 다음: **Phase 2 본문 반영 큰 사이클** 시작 (7개 쟁점 반영 사이클 입력 통합)
 - [2026-11-29 KST] [Phase 2 / Cycle 2 - 반영 사이클] 사용자 지시 "방식 C (Codex 중심)"로 시작 | Codex 자발적으로 "완성 못 함" 보고 (대규모 통합 어려움). 실패 산출물 삭제. | 사용자 재선택: **"방식 3" (§9 보강 추가)** 전환
 - [2026-11-29 KST] [Phase 2 / Cycle 2 - §9 보강] Claude §9 Cycle 2 보강 작성 완료 | 산출물: `docs/agents/phase2-아키텍처/cycle-02/03_cycle2보강_claude.md` | 7개 쟁점 결정 체계적 기록 + 역참조 인덱스 + Phase 3 이관 사항 + 체크리스트 | 상태: Gate 2 재승인 대기
+- [2026-11-29 KST] [Phase 3 / Cycle 1 - 재개] 사용자 Gate 2 재승인 → Phase 3 Cycle 1 재개 (방식 A: 기존 유지 + §9 증분)
+- [2026-11-29 KST] [Phase 3 / Cycle 1 - 베이스라인] 이전 Codex 작업(12 테이블 + 4 서비스 + 11 tests) 커밋 | 커밋 `610b4f8`
+- [2026-11-29 KST] [Phase 3 / Cycle 1 - 증분] Codex §9 증분 반영 (V002 5 테이블 + isolation 보강 + audit + cycle + config defaults + 13 tests) | 24 tests passing
+- [2026-11-29 KST] [Phase 3 / Cycle 1 - 검토] Claude 검토: §9 반영 완료, C3·C5·C7·C8 평가 통과, `.gitignore` 추가로 pyc 제거
+- [2026-11-29 KST] [Phase 3 / Cycle 1 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-01 → main 병합 (`--no-ff`) | 57 files · 1929+ insertions | `main: 86ef9da..a8e4848` | 다음: Cycle 2 범위 확인 (Evaluation Engine + 도메인 데이터)
