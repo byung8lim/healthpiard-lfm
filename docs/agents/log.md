@@ -13,3 +13,6 @@
 - [2026-11-29 KST] [Phase 0 / -] 프로젝트 초기 세팅 | 담당: Claude(오케스트레이터) | 상태: 완료 | 산출물: `CLAUDE.md`, `docs/agents/`, `prompts/`
 - [2026-11-29 KST] [Phase 0 / -] 현황 분석 수행 (feeder/lfm-server/admin-server 병렬 분석 후 종합) | 담당: Claude | 상태: 승인요청 | 산출물: `docs/agents/phase0/현황분석.md`
 - [2026-11-29 KST] [Phase 0 / -] 사용자 추가 지시 2건 반영: (1) P1 본질은 Lab→Field 격차(양자화 손실 가설 제외), (2) v4 궁극 목적은 "사전학습→학습→릴리스→현장테스트" 반복 품질 개선 플랫폼 | 담당: Claude | 상태: 승인요청 (재검토) | 산출물: `docs/agents/phase0/현황분석.md` 개정본
+- [2026-11-29 KST] [Phase 0 / -] 사용자 Gate 0 승인 (열린 질문 8건 모두 기본 제안 채택) | Phase 1 진입 | 다음: Cycle 1 Step 1
+- [2026-11-29 KST] [Phase 1 / Cycle 1 - Step 1] 초안 작성 (Author=Codex) | 상태: 완료 | 지시서: `prompts/phase1_cycle01_draft.md` | 산출물: `docs/agents/phase1-기능목표/cycle-01/01_초안_codex.md` (Codex가 read-only 샌드박스로 생성 실패 → 로그에서 추출해 Claude가 저장)
+- [2026-11-29 KST] [Phase 1 / Cycle 1 - Step 2] 검토 작성 (Reviewer=Claude) | 상태: 완료 | 산출물: `docs/agents/phase1-기능목표/cycle-01/02_검토_claude.md` | 제안: [필수]4 [권장]3 [참고]2
