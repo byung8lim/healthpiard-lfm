@@ -12,7 +12,7 @@ def _strip_exif(data:bytes)->bytes:
         from PIL.ImageOps import exif_transpose
         img=exif_transpose(Image.open(io.BytesIO(data))).convert("RGB"); out=io.BytesIO(); img.save(out,format="JPEG",quality=95); return out.getvalue()
     except ImportError as exc: raise RuntimeError("이미지 EXIF 제거에는 Pillow가 필요합니다") from exc
-def submit_event(session:Session,release_id:str,device_cert_id:str,installation_token:str,input_sha256:str,predicted_class:str,scores:list[float],self_label:str|None=None,image_bytes:bytes|None=None,object_key:str|None=None)->str:
+def submit_event(session:Session,release_id:str,device_cert_id:str,installation_token:str,input_sha256:str,predicted_class:str,scores:list[float],self_label:str|None=None,image_bytes:bytes|None=None,object_key:str|None=None,storage=None)->str:
     """현장 이벤트를 저장하고 이미지 제출 시 EXIF 제거본 참조를 기록한다. Phase 2 §2.7/§9.2."""
     rid=session.execute(text("SELECT label_map_hash FROM release_meta WHERE release_id=:id"),{"id":release_id}).scalar()
     if rid is None: raise ValueError("릴리스 메타가 없습니다")
@@ -20,7 +20,9 @@ def submit_event(session:Session,release_id:str,device_cert_id:str,installation_
     if image_bytes is not None:
         clean=_strip_exif(image_bytes); clean_key=f"objects/field-feedback-verification/{eid}/{hashlib.sha256(clean).hexdigest()}.jpg"
         # 저장소 어댑터가 추가되기 전에는 경로만 반환하지 않고 호출자가 제공한 객체 키를 사용한다.
-        if not object_key: raise ValueError("원본 객체 저장 후 key가 필요합니다")
+        if storage is None: raise ValueError("이미지 바이트 저장에는 storage adapter가 필요합니다")
+        stored=storage.put(clean_key,clean)
+        clean_key=f"objects/field-feedback-verification/{eid}/{stored['sha256']}.jpg"
     session.execute(text("INSERT INTO field_feedback_event(event_id,release_id,installation_token_hash,device_certification_id,contract_hash,input_sha256,predicted_class_version_id,score_vector,self_label_version_id,object_key,verification_image_object_key,retention_state,created_at) VALUES(:id,:release,:token,:device,:contract,:input,:predicted,:scores,:label,:object,:clean,'held',:now)"),{"id":eid,"release":release_id,"token":hashlib.sha256(installation_token.encode()).hexdigest(),"device":device_cert_id,"contract":session.execute(text("SELECT preprocess_contract_hash FROM release_meta WHERE release_id=:id"),{"id":release_id}).scalar(),"input":input_sha256,"predicted":predicted_class,"scores":json.dumps(scores),"label":self_label,"object":object_key,"clean":clean_key,"now":now})
     return eid
 def get_for_verification(session:Session,event_id:str,actor_id:str)->dict:
