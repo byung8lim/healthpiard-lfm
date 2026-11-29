@@ -3,12 +3,13 @@ from app.config import defaults
 from scripts import bootstrap_config as bootstrap_module
 
 def test_namespace_definitions_are_unique():
-    all_keys=(*defaults.CYCLE1_DEFAULT_KEYS,*defaults.CYCLE2_DEFAULT_KEYS,*defaults.CYCLE2_DOMAIN_KEYS)
+    all_keys=(*defaults.CYCLE1_DEFAULT_KEYS,*defaults.CYCLE2_DEFAULT_KEYS,*defaults.CYCLE2_DOMAIN_KEYS,*defaults.PIPELINE_QUALITY_KEYS)
     pairs=[(x["namespace"],x["key_name"]) for x in all_keys]
     assert len(pairs)==len(set(pairs))
 
-def test_cycle1_defaults_absence_is_explicit():
-    assert defaults.CYCLE1_DEFAULT_KEYS==[]
+def test_cycle1_defaults_are_available():
+    keys={(x["namespace"],x["key_name"]) for x in (*defaults.CYCLE2_DOMAIN_KEYS,*defaults.CYCLE1_DEFAULT_KEYS)}
+    assert {("class","min_accuracy"),("class","min_image_count"),("release","min_class_count")} <= keys
 
 def test_bootstrap_is_idempotent(monkeypatch):
     published=[]
