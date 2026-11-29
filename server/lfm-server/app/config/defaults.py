@@ -9,3 +9,16 @@ CYCLE2_DEFAULT_KEYS = [
     {"namespace": "golden_set", "key_name": "min_items_per_class", "type": "int", "default": 10, "range": [1, 1000]},
     {"namespace": "golden_set", "key_name": "require_distinct_creator_approver", "type": "bool", "default": True},
 ]
+
+# Phase 1 §5, Phase 2 §4.3/§9.1/§9.6; P1/P2/P3/P4.
+CYCLE2_DOMAIN_KEYS = [
+    {"namespace": "bleed", "key_name": "formula_a.tau_f", "type": "float", "default": 0.20, "range": [0.0, 1.0]},
+    {"namespace": "bleed", "key_name": "formula_a.tau_pair", "type": "float", "default": 0.10, "range": [0.0, 1.0]},
+    {"namespace": "bleed", "key_name": "formula_a.min_support", "type": "int", "default": 30, "range": [1, 100000]},
+    {"namespace": "release", "key_name": "device_agreement_threshold", "type": "float", "default": 0.95, "range": [0.0, 1.0]},
+    {"namespace": "release", "key_name": "min_top1", "type": "float", "default": 0.80, "range": [0.0, 1.0]},
+    {"namespace": "release", "key_name": "min_top3", "type": "float", "default": 0.70, "range": [0.0, 1.0]},
+    {"namespace": "release", "key_name": "min_class_count", "type": "int", "default": 2, "range": [1, 100000]},
+    {"namespace": "class", "key_name": "min_accuracy", "type": "float", "default": 0.80, "range": [0.0, 1.0]},
+    {"namespace": "class", "key_name": "min_image_count", "type": "int", "default": 30, "range": [1, 1000000]},
+]
