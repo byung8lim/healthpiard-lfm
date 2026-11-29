@@ -29,3 +29,4 @@
 - [2026-11-29 KST] [Phase 3 / Cycle 1 - Step 1] 리팩토링 시작 (Refactor=Codex, 홀수 사이클) | 브랜치: `refactor/cycle-01` | 범위: 데이터 레이어 (SQL 마이그레이션 + config-registry + approval-ledger + pipeline_run_ledger + isolation 기본 거부 + 프로젝트 스캐폴드) | 지시서: `prompts/phase3_cycle01_refactor.md`
 - [2026-11-29 KST] [Phase 3 / Cycle 1 - Step 1] ⏸️ **사용자 지시로 중지** | Codex는 아무 파일도 생성하지 못한 상태 | 사유: 구현 전에 기능·설계의 논리적 검증을 수차례 거친 후 진행 방침 확정 | `refactor/cycle-01` 브랜치와 지시서는 보존(재사용 대비) | 메모리 등록: `feedback-healthpiard-verify-before-impl`
 - [2026-11-29 KST] [Phase 2.5 / 프레임워크] 논리 검증 및 보완 프레임워크 제안 (6개 모드 A~F, 사이클 구조, 발견 등급, Gate 조건) | 상태: 사용자 승인 대기 | 산출물: `docs/agents/phase2.5-논리검증/verification_framework.md`
+- [2026-11-29 KST] [Phase 2.5 / V-1] 사용자 지시 "모드 B 전체" | 사이클 완료 | Step 1 Claude 초안(치명 14 보고) → Step 2 Codex 검토(DISPUTED 8, CONFIRMED 1, PARTIAL 5) → Step 3 Claude 보완(Codex 반론 수용, §4.8~§4.10 미확인 오류 자인) → Step 4 취합 | 최종: [치명]7 [경미]11 [통과]15 | 결론: Phase 1 수정 불필요, Phase 2 Cycle 2 보완 권고 | 승인 대기
