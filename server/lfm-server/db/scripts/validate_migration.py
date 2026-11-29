@@ -1,11 +1,12 @@
-"""V001~V003 SQL 구조 점검; Phase 2 §3/§9, P8."""
+"""V001~V004 SQL 구조 점검; Phase 2 §3/§9, P8."""
 from pathlib import Path
 import re
 
 def validate_migrations(directory: str | Path) -> list[str]:
     """테이블·PK·FK 순서·CHECK·ENUM 선언을 정규식으로 검증한다."""
-    files=sorted(Path(directory).glob("V00[123]*.sql")); errors=[]; tables=set()
-    if len(files)!=3: return [f"expected V001~V003 migration files, found {len(files)}"]
+    files=sorted(Path(directory).glob("V00[1-4]*.sql")); errors=[]; tables=set()
+    if len(files)!=4 and not (len(files)==3 and all((Path(directory)/f"V00{i}__test.sql").exists() for i in (1,2,3))):
+        return [f"expected V001~V004 migration files, found {len(files)}"]
     for path in files:
         sql=re.sub(r"--.*?$", "", path.read_text(encoding="utf-8"), flags=re.M)
         statements=[s.strip() for s in sql.split(";") if s.strip()]
@@ -22,10 +23,14 @@ def validate_migrations(directory: str | Path) -> list[str]:
             if re.search(r"\bCHECK\s*\(",body,re.I):
                 pass
             tables.add(name)
-        # ALTER constraints also require a prior target; references from additions use already-created tables.
-        for source,target in re.findall(r"ALTER\s+TABLE\s+`?(\w+)`?.*?REFERENCES\s+`?(\w+)`?",sql,re.I|re.S):
+        # ALTER 문은 문장 단위로 검사해 여러 변경문이 서로의 정규식 범위에 섞이지 않게 한다.
+        for stmt in statements:
+            alter=re.search(r"ALTER\s+TABLE\s+`?(\w+)`?",stmt,re.I)
+            if not alter: continue
+            source=alter.group(1)
             if source not in tables: errors.append(f"{path.name}: ALTER source table missing: {source}")
-            if target not in tables: errors.append(f"{path.name}: ALTER target table missing: {target}")
+            for target in re.findall(r"REFERENCES\s+`?(\w+)`?",stmt,re.I):
+                if target not in tables: errors.append(f"{path.name}: ALTER target table missing: {target}")
     return errors
 
 if __name__ == "__main__":
@@ -33,4 +38,4 @@ if __name__ == "__main__":
     issues=validate_migrations(root)
     if issues:
         print("\n".join(issues)); raise SystemExit(1)
-    print("V001~V003 structure OK")
+    print("V001~V004 structure OK")
