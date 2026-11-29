@@ -16,3 +16,6 @@
 - [2026-11-29 KST] [Phase 0 / -] 사용자 Gate 0 승인 (열린 질문 8건 모두 기본 제안 채택) | Phase 1 진입 | 다음: Cycle 1 Step 1
 - [2026-11-29 KST] [Phase 1 / Cycle 1 - Step 1] 초안 작성 (Author=Codex) | 상태: 완료 | 지시서: `prompts/phase1_cycle01_draft.md` | 산출물: `docs/agents/phase1-기능목표/cycle-01/01_초안_codex.md` (Codex가 read-only 샌드박스로 생성 실패 → 로그에서 추출해 Claude가 저장)
 - [2026-11-29 KST] [Phase 1 / Cycle 1 - Step 2] 검토 작성 (Reviewer=Claude) | 상태: 완료 | 산출물: `docs/agents/phase1-기능목표/cycle-01/02_검토_claude.md` | 제안: [필수]4 [권장]3 [참고]2
+- [2026-11-29 KST] [Phase 1 / Cycle 1 - Step 3] 재작성 (Author=Codex, workspace-write) | 상태: 완료 | 산출물: `docs/agents/phase1-기능목표/cycle-01/03_재작성_codex.md` | 처리: 9/9 채택, 보류·미반영 0건
+- [2026-11-29 KST] [Phase 1 / Cycle 1 - Step 4] 취합본 (Orchestrator=Claude) | 상태: 완료 | 산출물: `docs/agents/phase1-기능목표/cycle-01/04_취합_claude.md`, `05_승인기록.md` 뼈대 | 권고: (A) 승인
+- [2026-11-29 KST] [Phase 1 / Cycle 1 - Step 5] Gate 1 사용자 승인 요청 | 상태: 대기 중 | 요청 문서: 03_재작성_codex.md + 04_취합_claude.md
