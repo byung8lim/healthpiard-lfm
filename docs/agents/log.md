@@ -25,3 +25,5 @@
 - [2026-11-29 KST] [Phase 2 / Cycle 1 - Step 3] 재작성 (Author=Codex, workspace-write) | 상태: 완료 | 산출물: `docs/agents/phase2-아키텍처/cycle-01/03_재작성_codex.md` (88KB, 652줄) | 처리: 9/9 채택, 보류·미반영 0건 (신규 엔티티: evaluation_run, auto_pretrain_cycle, label_change_impact_report, field_feedback_tombstone, config_version_propagation_sample)
 - [2026-11-29 KST] [Phase 2 / Cycle 1 - Step 4] 취합본 (Orchestrator=Claude) | 상태: 완료 | 산출물: `docs/agents/phase2-아키텍처/cycle-01/04_취합_claude.md`, `05_승인기록.md` 뼈대 | 권고: (A) 승인
 - [2026-11-29 KST] [Phase 2 / Cycle 1 - Step 5] Gate 2 사용자 승인 요청 | 상태: 대기 중 | 요청 문서: 03_재작성_codex.md + 04_취합_claude.md
+- [2026-11-29 KST] [Phase 2 / Gate 2] ✅ **사용자 (A) 승인** | Phase 2 최종본 확정 | Phase 3 Cycle 1~5 범위 수용 (데이터→Evaluation→파이프라인→Release+feeder→Admin UI)
+- [2026-11-29 KST] [Phase 3 / Cycle 1 - Step 1] 리팩토링 시작 (Refactor=Codex, 홀수 사이클) | 브랜치: `refactor/cycle-01` | 범위: 데이터 레이어 (SQL 마이그레이션 + config-registry + approval-ledger + pipeline_run_ledger + isolation 기본 거부 + 프로젝트 스캐폴드) | 지시서 예정: `prompts/phase3_cycle01_refactor.md`
