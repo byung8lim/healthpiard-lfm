@@ -98,7 +98,8 @@ AGENTS.md §2에 따라 **Phase 1 → Phase 2 진입 전 사용자 승인 Gate 1
 
 ### 5.3 Phase 2 진행 예정 (승인 시)
 
-- Cycle 1부터 시작 (짝수 사이클): **Claude 초안 → Codex 검토 → Claude 재작성 → Codex 취합** (AGENTS.md 4절).
+- Phase 2 Cycle 1(홀수 사이클)부터 시작: **Codex 초안 → Claude 검토 → Codex 재작성 → Claude 취합** (AGENTS.md 4절).
+- *(초안본의 동일 소절에서 "짝수 사이클 / Claude 초안"으로 잘못 기재한 부분을 본 버전에서 정정함. AGENTS.md 4절 표 기준 Cycle 1=홀수=Codex 초안.)*
 - Phase 2 필수 포함 항목 (AGENTS.md 4.2):
   1. System Component Diagram & Responsibilities
   2. Step-by-Step Data Pipeline 명세 (I/O, Storage Path, Admin APIs)
