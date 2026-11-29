@@ -1,0 +1,212 @@
+Type,food_name_kor,food_name_eng,food_key,alias,servicing_g,protein,fat,carbohydrate,sodium
+구이,갈비구이,Grilled Ribs,galbigui,갈비구이,150,20,20,12,720
+구이,갈치구이,Grilled Hairtail,galchigui,갈치구이,150,26.2,14.2,6.6,630
+구이,고등어구이,Grilled Mackerel,godeungeogui,고등어구이,150,30,18,0.5,420
+구이,곱창구이,Grilled Beef Intestines,gopchanggui,곱창구이,150,19.9,17.6,6.6,741
+구이,닭갈비,Spicy Stir-fried Chicken,dalkgalbi,닭갈비,150,25,13,7.3,526
+구이,더덕구이,Grilled Deodeok Root,deodeokgui,더덕구이,150,24,15.8,6.7,741
+구이,떡갈비,Grilled Short Rib Patties,tteokgalbi,떡갈비,150,20.2,16.6,7,754
+구이,불고기,Bulgogi,bulgogi,불고기,200,34,18,24,900
+구이,삼겹살,Grilled Pork Belly,samgyeopsal,삼겹살,200,34,52,1,120
+구이,장어구이,Grilled Eel,jangeogui,장어구이,150,25.7,17.8,6.8,637
+구이,조개구이,Grilled Shellfish,jogaegui,조개구이,150,21.1,15.2,8.2,702
+구이,조기구이,Grilled Yellow Croaker,jogigui,조기구이,150,26.2,14.9,7.1,663
+구이,황태구이,Grilled Dried Pollock,hwangtaegui,황태구이,150,24.5,16.6,7.2,735
+구이,훈제오리,Smoked Duck,hunjeori,훈제오리,150,19.9,14.9,7.5,624
+국,계란국,Egg Soup,gyeranguk,계란국,500,12.3,7.6,13.1,927
+국,떡국만두국,Rice Cake or Dumpling Soup,tteokguk_manduguk,떡국만두국,500,13.6,7.7,11.9,909
+국,무국,Radish Soup,muguk,무국,500,14.5,10,10.9,1071
+국,미역국,Seaweed Soup,miyeokguk,미역국,500,13.1,7.8,13,783
+국,북엇국,Dried Pollock Soup,bukeotguk,북엇국,500,15.2,7.2,10.3,963
+국,시래기국,Dried Radish Leaf Soup,siraegiguk,시래기국,500,13.9,8.7,11.9,846
+국,육개장,Spicy Beef Soup,yukgaejang,육개장,500,15.6,8.3,12.5,1062
+국,콩나물국,Soybean Sprout Soup,kongnamulguk,콩나물국,500,13.1,9.5,13.4,756
+기타,과메기,Half-dried Saury,gwamegi,과메기,100,25,15,0.5,600
+기타,양념치킨,Korean Sweet and Spicy Fried Chicken,yangnyeomchikin,양념치킨,200,34,30,42,1150
+기타,젓갈,Salted Seafood,jeotgal,젓갈,150,13.2,13.3,19.4,840
+기타,콩자반,Soy-braised Black Beans,kongjaban,콩자반|콩장|콩장아찌,150,11.8,10.3,17.8,595
+기타,편육,Pressed Boiled Meat,pyeonyuk,편육,150,13.2,12.1,20.2,707
+기타,피자,Pizza,pija,피자,150,18,16,45,850
+기타,후라이드치킨,Fried Chicken,huraideuchikin,후라이드치킨,200,38,28,22,850
+김치,갓김치,Mustard Leaf Kimchi,gatgimchi,갓김치,50,1.2,0.3,4.4,264
+김치,깍두기,Cubed Radish Kimchi,kkakdugi,깍두기,50,0.8,0.2,4.5,300
+김치,나박김치,Watery Radish Kimchi,nabakgimchi,나박김치,50,1,0.3,3.8,393
+김치,무생채,Spicy Radish Salad,musaengchae,무생채|무채,50,1.1,0.3,3.9,320
+김치,배추김치,Napa Cabbage Kimchi,baechugimchi,배추김치,50,1.1,0.3,3.5,320
+김치,백김치,White Kimchi,baekgimchi,백김치,50,1.1,0.3,4,343
+김치,부추김치,Chive Kimchi,buchugimchi,부추김치,50,1,0.3,3.4,304
+김치,열무김치,Young Radish Kimchi,yeolmugimchi,열무김치,50,1.3,0.2,4,393
+김치,오이소박이,Stuffed Cucumber Kimchi,oisobaki,오이소박이,50,1.2,0.3,4,373
+김치,총각김치,Ponytail Radish Kimchi,chonggakgimchi,총각김치|알타리김치,50,1.1,0.3,4.4,360
+김치,파김치,Green Onion Kimchi,pagimchi,파김치,50,1.1,0.2,3.4,290
+나물,가지볶음,Stir-fried Eggplant,gajibokeum,가지볶음,70,2.3,2.9,4.3,263
+나물,고사리나물,Seasoned Bracken,gosarinamul,고사리나물,70,2.2,2.3,4.7,283
+나물,미역줄기볶음,Stir-fried Seaweed Stems,miyeokjulgibokeum,미역줄기볶음,70,1.9,2.6,5.2,268
+나물,숙주나물,Seasoned Mung Bean Sprouts,sukjunamul,숙주나물,70,2,3,4.4,263
+나물,시금치나물,Seasoned Spinach,sigeumchinamul,시금치나물,70,2.4,2.6,4.3,276
+나물,애호박볶음,Stir-fried Zucchini,aehobakbokeum,애호박볶음,70,2.3,2.4,5.4,304
+떡,경단,Sweet Rice Balls,gyeongdan,경단,100,3.1,1,54.1,83
+떡,꿀떡,Honey-filled Rice Cake,kkultteok,꿀떡,100,3.9,1.1,48.9,94
+떡,송편,Half-moon Rice Cake,songpyeon,송편,100,3.4,1.3,48.9,86
+만두,만두,Korean Dumplings,mandu,만두,200,17.5,14.4,43.2,977
+면,라면,Instant Noodles,ramyeon,라면,550,10,16,80,1800
+면,막국수,Buckwheat Noodles,makguksu,막국수|물막국수|비빔물막국수,550,16.4,9.7,79.9,1638
+면,물냉면,Cold Buckwheat Noodle Soup,mulnaengmyeon,물냉면,550,18,7,100,1700
+면,비빔냉면,Spicy Mixed Cold Noodles,bibimnaengmyeon,비빔냉면,500,17,8,105,1350
+면,수제비,Hand-torn Noodle Soup,sujebi,수제비,550,16.9,9.2,77.3,1610
+면,열무국수,Young Radish Kimchi Noodles,yeolmuguksu,열무국수,550,19.4,10.3,74.8,1596
+면,잔치국수,Banquet Noodles,janchiguksu,잔치국수,550,17.1,9,79,1134
+면,짜장면,Black Bean Sauce Noodles,jjajangmyeon,짜장면,650,22,20,105,2400
+면,짬뽕,Spicy Seafood Noodle Soup,jjamppong,짬뽕,700,30,16,95,3000
+면,쫄면,Spicy Chewy Noodles,jjolmyeon,쫄면,550,17.1,9.2,91.8,1596
+면,칼국수,Knife-cut Noodle Soup,kalguksu,칼국수,550,15.8,9.3,81.6,1344
+면,콩국수,Noodles in Cold Soy Milk,kongguksu,콩국수,550,18.9,9.1,87.5,1666
+무침,꽈리고추무침,Seasoned Shishito Peppers,kkwarigochumuchim,꽈리고추무침,100,4.2,4.2,12.8,430
+무침,도라지무침,Seasoned Bellflower Root,dorajimuchim,도라지무침,100,4.5,4.2,13,370
+무침,도토리묵,Acorn Jelly,dotorimuk,도토리묵,100,4.4,3.3,12.5,404
+무침,잡채,Stir-fried Glass Noodles,japchae,잡채,200,8,10,46,750
+무침,콩나물무침,Seasoned Soybean Sprouts,kongnamulmuchim,콩나물무침,100,4.6,3.2,12.2,353
+무침,홍어무침,Seasoned Skate,hongeomuchim,홍어무침,100,4.7,3.7,10.3,486
+무침,회무침,Spicy Raw Fish Salad,hoemuchim,회무침,100,5.3,4.4,12.4,430
+밥,김밥,Seaweed Rice Rolls,gimbap,김밥,250,11,10,58,850
+밥,김치볶음밥,Kimchi Fried Rice,gimchibokeumbap,김치볶음밥,300,12,12,72,1050
+밥,누룽지,Scorched Rice,nurungji,누룽지,300,11.2,8.5,69.3,747
+밥,비빔밥,Bibimbap,bibimbap,비빔밥,400,19,12,88,1050
+밥,새우볶음밥,Shrimp Fried Rice,saeubokeumbap,새우볶음밥,300,10.3,7.8,60.2,611
+밥,알밥,Fish Roe Rice,albap,알밥,300,10.7,8.5,72.8,566
+밥,유부초밥,Seasoned Rice in Fried Tofu Pockets,yubuchobap,유부초밥,300,10.3,6.6,61.6,520
+밥,잡곡밥,Multigrain Rice,japgokbap,잡곡밥,210,7,2,70,15
+밥,주먹밥,Rice Balls,jumeokbap,주먹밥,300,8.2,7,76.3,754
+볶음,감자채볶음,Stir-fried Shredded Potatoes,gamjachaebokeum,감자채볶음,150,14.1,10.7,18.6,574
+볶음,건새우볶음,Stir-fried Dried Shrimp,geonsaeubokeum,건새우볶음,150,12.7,8.5,19.2,665
+볶음,고추장진미채볶음,Spicy Stir-fried Dried Squid,gochujangjinmichaebokeum,고추장진미채볶음,150,12.9,10.6,21.8,658
+볶음,두부김치,Tofu with Stir-fried Kimchi,dubugimchi,두부김치,150,11.8,10.2,18.6,588
+볶음,떡볶이,Spicy Rice Cakes,tteokboki,떡볶이,250,8,4,85,1100
+볶음,라볶이,Spicy Rice Cakes with Noodles,raboki,라볶이,300,11,9,105,1500
+볶음,멸치볶음,Stir-fried Anchovies,myeolchibokeum,멸치볶음,150,12.2,8.3,16.8,784
+볶음,소세지볶음,Stir-fried Sausages,sosejibokeum,소세지볶음,150,15.1,9.5,17.2,700
+볶음,어묵볶음,Stir-fried Fish Cake,eomukbokeum,어묵볶음,150,12,11,18.6,784
+볶음,오징어채볶음,Stir-fried Dried Squid Strips,ojingeochaebokeum,오징어채볶음,150,13.9,9.1,22.4,679
+볶음,제육볶음,Spicy Stir-fried Pork,jeyukbokeum,제육볶음,150,12.3,8.9,19.6,686
+볶음,주꾸미볶음,Spicy Stir-fried Webfoot Octopus,jukkumibokeum,주꾸미볶음,150,11.8,8,20.2,581
+쌈,보쌈,Boiled Pork Wraps,bossam,보쌈,200,34,28,8,850
+음청류,수정과,Cinnamon Punch,sujeonggwa,수정과,200,0.3,0.1,28,15
+음청류,식혜,Sweet Rice Punch,sikhye,식혜,200,1,0.2,32,20
+장,간장게장,Soy-marinated Crab,ganjanggejang,간장게장,100,14.2,5,7.3,1364
+장,양념게장,Spicy Marinated Crab,yangnyeomgejang,양념게장,100,14.9,5.5,7.8,1310
+장아찌,깻잎장아찌,Pickled Perilla Leaves,kkaetipjangajji,깻잎장아찌,30,1.1,0.4,2.6,528
+적,떡꼬치,Rice Cake Skewers,tteokkkochi,떡꼬치,120,3.5,4.1,45.9,437
+전,감자전,Potato Pancake,gamjajeon,감자전,150,11.2,11.5,25.9,546
+전,계란말이,Rolled Omelet,gyeranmali,계란말이,150,16,15,5,480
+전,계란후라이,Fried Egg,gyeranhurai,계란후라이,50,6.3,7,0.4,90
+전,김치전,Kimchi Pancake,gimchijeon,김치전,150,10.1,11.3,23.3,608
+전,동그랑땡,Pan-fried Meat Patties,donggeurangttaeng,동그랑땡,150,9.3,11.4,25.7,551
+전,생선전,Pan-fried Fish Fillet,saengseonjeon,생선전,150,9.2,11.6,19.9,484
+전,파전,Green Onion Pancake,pajeon,파전,150,8.6,13,24,442
+전,호박전,Pan-fried Zucchini,hobakjeon,호박전,150,8.9,11.9,19.9,478
+전골,곱창전골,Beef Intestine Hot Pot,gopchangjeongol,곱창전골,500,24.7,19.2,20,1100
+조림,갈치조림,Braised Hairtail,galchijorim,갈치조림,150,14,7.8,15,644
+조림,감자조림,Braised Potatoes,gamjajorim,감자조림,150,13,7.4,16.6,623
+조림,고등어조림,Braised Mackerel,godeungeojorim,고등어조림,150,11.9,8.4,15.8,560
+조림,꽁치조림,Braised Saury,kkongchijorim,꽁치조림,150,15.7,8.4,14.9,700
+조림,두부조림,Braised Tofu,dubujorim,두부조림,150,13,7.9,13.8,609
+조림,땅콩조림,Braised Peanuts,ttangkongjorim,땅콩조림,150,14.6,7.8,15.4,826
+조림,메추리알장조림,Soy-braised Quail Eggs,mechurialjangjorim,메추리알장조림,150,15.4,7.4,17.3,616
+조림,연근조림,Braised Lotus Root,yeongeunjorim,연근조림,150,11.5,7.7,16.2,658
+조림,우엉조림,Braised Burdock Root,ueongjorim,우엉조림,150,13.9,7,13.4,672
+조림,장조림,Soy-braised Beef,jangjorim,장조림,150,15.4,8.6,16.6,700
+조림,코다리조림,Braised Semi-dried Pollock,kodarijorim,코다리조림,150,12.7,7.4,16.5,574
+죽,전복죽,Abalone Porridge,jeonbokjuk,전복죽,300,7.8,5.2,49.5,561
+죽,호박죽,Pumpkin Porridge,hobakjuk,호박죽,300,7.4,5.6,38.7,566
+찌개,김치찌개,Kimchi Stew,gimchijjigae,김치찌개,400,24,18,16,1250
+찌개,닭계장,Spicy Chicken Soup,dalkgyejang,닭계장,400,22,15.2,16.4,1276
+찌개,동태찌개,Pollock Stew,dongtaejjigae,동태찌개,400,21.3,15.7,16.6,1046
+찌개,된장찌개,Soybean Paste Stew,doenjangjjigae,된장찌개,400,20,12,22,1350
+찌개,순두부찌개,Soft Tofu Stew,sundubujjigae,순두부찌개,400,24,18,15,1200
+찜,갈비찜,Braised Short Ribs,galbijjim,갈비찜,250,38,28,24,1200
+찜,계란찜,Steamed Eggs,gyeranjjim,계란찜,250,25.2,17.8,19.8,1030
+찜,김치찜,Braised Kimchi,gimchijjim,김치찜,250,30.8,15.6,16,1140
+찜,꼬막찜,Steamed Cockles,kkomakjjim,꼬막찜,250,25.2,15.8,19.4,1190
+찜,닭볶음탕,Spicy Braised Chicken,dalkbokeumtang,닭볶음탕,250,23.8,20.6,15.7,910
+찜,수육,Boiled Pork Slices,suyuk,수육,250,23,21.2,15.1,1100
+찜,순대,Korean Blood Sausage,sundae,순대,200,18,10,48,1000
+찜,족발,Braised Pig's Trotters,jokbal,족발,250,45,30,12,1250
+찜,찜닭,Soy-braised Chicken,jjimdalk,찜닭,250,25.8,19.6,15.1,1180
+찜,해물찜,Spicy Braised Seafood,haemuljjim,해물찜,250,23.2,22.4,15.8,1170
+탕,갈비탕,Short Rib Soup,galbitang,갈비탕,600,32,20,18,1450
+탕,감자탕,Pork Backbone Stew,gamjatang,감자탕,700,38,30,35,2100
+탕,설렁탕,Beef Bone Soup,gomtang_seolreongtang,곰탕|설렁탕,600,30,18,10,1100
+탕,매운탕,Spicy Fish Stew,maeuntang,매운탕,600,26,17.1,15.8,1288
+탕,삼계탕,Ginseng Chicken Soup,samgyetang,삼계탕,800,55,28,18,1250
+탕,추어탕,Loach Soup,chueotang,추어탕,600,23.2,14,17.8,1413
+탕,맑은탕,malgeuntang,malgeuntang,맑은탕|지리,200,7,2,3,1000
+튀김,고추튀김,Stuffed Fried Chili Peppers,gochutwigim,고추튀김,150,14.1,18.9,28.8,480
+튀김,새우튀김,Fried Shrimp,saeutwigim,새우튀김,150,12.2,17.3,29.7,684
+튀김,오징어튀김,Fried Squid,ojingeotwigim,오징어튀김,150,13.4,15.1,24.6,516
+튀김,깻잎튀김,kkaeniptwigim,kkaeniptwigim,깻잎튀김,100,240,7,12,19,250
+튀김,김말이,kimmali,kimmali,김말이|김말이튀김,100,180,1.5,6,30,400
+한과,약과,Honey Pastry,yakgwa,약과,100,3.4,15.5,71.5,184
+한과,약식,Sweet Rice with Nuts,yaksik,약식,100,3.5,13.4,55.2,211
+한과,한과,Traditional Korean Confectionery,hangwa,한과,100,3.8,12.7,61.8,169
+해물,멍게,Sea Squirt,meongge,멍게,100,7,2,5,650
+해물,산낙지,Live Octopus,sannakji,산낙지,100,16,1.5,3,350
+회,물회,Spicy Cold Raw Fish Soup,mulhoe,물회,200,28.3,8.4,13.6,754
+회,육회,Korean Beef Tartare,yukhoe,육회,200,38,16,12,780
+외식,타코,taco,taco,타코,85,150,7,7,15,460
+외식,푸아그라,foie gras,puageula,푸아그라,100,462,11.4,44,4.7,138
+외식,에스카르고,Escargot,eseukaleugo,에스카르고|달팽이요리,100,16,7,0,7
+외식,뉴욕스테이크,New York steak,nyuyogseuteikeu,뉴욕스테이크|스테이크,307,826,51,26,0,1762
+외식_수프,치킨누들수프,Chicken noodle soup,chikinnudeulsupeu,치킨수프|치킨누들수프|닭고기수프,240,130,8,3,15,1780
+외식_수프,어니언수프,Onion soup,eonieonsupeu,어니언수프|양파수프|프렌치 어니언수프,250,200,10,5,16,653
+외식_수프,콘수프,Corn soup,konsupeu,콘수프|옥수수수프,200,200,4,5,30,220
+외식_수프,야채수프,Vegetable soup,yachaesupeu,야채수프,250,73,2,1,14,150
+외식_수프,소고기수프,Beef soup,sogogisupeu,소고기수프,250,85,1,2,14,500
+외식_스튜,뵈프부르기뇽,Boeuf Bourguignon,boepeubuleuginyong,뵈프부르기뇽|소고기스튜,250,310,25,10,15,10
+외식_스튜,토마토스튜,Tomato stew,tomatoseutyu,토마토스튜,100,45,2,1,5,560
+외식_스튜,라따뚜이,Ratatouille,lattattu-i,라따뚜이,100,75,1.5,3,9,100
+외식_면류,토마토스파게티,Tomato Spaghetti,tomatoseupageti,토마토스파게티,300,350,10,10,50,1300
+외식_면류,알리오올리오,Aglio Olio,allioollio,알리오올리오,200,400,10,10,50,400
+외식_면류,봉골레스파게티,Vongole Spaghetti,bong-golleseupageti,봉골레스파게티,300,450,15,15,65,600
+국,바지락국,Clam soup,bajilaggug,바지락국|조개탕,300,100,12,2,3,350
+국,어묵국,Fish cake soup,eomuggug,어묵국|오뎅국|어묵탕,200,70,5,2,10,1378
+국,된장국,Soybean paste soup,doenjang-gug,된장국|아욱국|우거지국|시금치국|냉이국,200,76,5,61.9,9.9,1047
+국,순대국,Sundaeguk,sundaegug,순대국,700,500,25,20,20,1100
+국,오징어무국,Squid and Radish Soup,ojing-eomugug,오징어무국,300,80,9,2,7,1000
+국,냉국,cold soup,naeng-gug,냉국|오이냉국|오이지냉국,100,15,0.5,0.1,3,90
+중식,칠리새우,Chili shrimp,chillisaeu,칠리새우|깐쇼새우,100,155,4,5,21,200
+중식,마파두부,Mapo Tofu,mapadubu,마파두부,250,250,15,11,5,600
+중식,양장피,Yangjangpi,yangjangpi,양장피,200,300,18,10,33,500
+중식,고추잡채,Spicy stir-fried peppers and vegetables,gochujabchae,고추잡채,430,735,16,8,128,770
+중식,탕수육,Sweet and sour pork,tangsuyug,탕수육,300,600,15,20,55,440
+죽,전복죽,Abalone porridge,jeonbogjug,전복죽,300,339,10,6,45,420
+죽,호박죽,Pumpkin porridge,hobagjug,호박죽,100,70,1,0.9,14,150
+죽,야채죽,Vegetable porridge,yachaejug,야채죽,280,130,2,1.5,25,340
+죽,팥죽,red bean porridge,patjug,팥죽,100,100,3.7,0.4,19,100
+죽,흰죽,white rice porridge,huinjug,흰죽,100,50,2,0.2,10,6
+무침,오이지무침,Pickled cucumber salad,oijimuchim,오이지무침|오이지|오이지장아찌,30,30,0.6,1.1,3.8,270
+무침,오이무침,Cucumber salad,oimuchim,오이무침,100,43,1.6,1.6,7.7,300
+무침,오이탕탕이,Cucumber sashimi,oitangtang-i,오이탕탕이,100,45,1,1.6,5,130
+빵_과자,치즈케익,cheesecake,chijeukeig,치즈케익,70,250,4,15,15,90
+빵_과자,프렌치토스트,French toast,French toast,프렌치토스트,100,170,5,3,20,320
+빵_과자,퀘사디아,Quesadilla,kwesadia,퀘사디아,180,400,15,15,20,700
+빵_과자,에그타르트,egg tart,egeutaleuteu,에그타르트|타르트,50,140,2,4.6,15,100
+빵_과자,초코타르트,chocolate tart,chokotaleuteu,초코타르트|타르트,75,320,4,18,35,150
+빵_과자,사과타르트,Apple tart,sagwataleuteu,사과타르트,100,200,3,6,33,200
+빵_과자,휘낭시에,Financiers,hwinangsie,휘낭시에,30,160,2,10,15,20
+빵_과자,초코휘낭시에,chocolate financiers,chokohwinangsie,초코휘낭시에,40,160,3,12,18,25
+빵_과자,몬테크리스토,Monte Cristo,montekeuliseuto,몬테크리스토,130,350,11,4.9,740
+빵_과자,베이글,bagels,beigeul,베이글,100,280,10,1,55,400
+빵_과자,마들렌,Madeleine,madeullen,마들렌,30,115,1,5,12,76
+빵_과자,찹쌀도넛,glutinous rice donuts,chabssaldoneos,찹쌀도넛,70,200,3,1,30,140
+빵_과자,글레이즈드도넛,Glazed donut,geulleijeudeudoneos,도넛|글레이즈드도넛,47,210,3,12,23,70
+빵_과자,초콜릿도넛,chocolate donuts,chokollisdoneos,도넛|초콜릿도넛,60,200,3,10,25,180
+빵_과자,모카빵,mocha bread,mokappang,모카빵,216,715,16,7,49,510
+빵_과자,단팥빵,red bean bun,danpatppang,단팥빵,110,275,8,2.5,46,190
+빵_과자,멜론빵,Melon bread,mellonppang,멜론빵,70,300,5,6,45,140
+빵_과자,소라빵,spiral bread,solappang,소라빵,65,205,5,8,30,180
+빵_과자,소보로빵,Soboro bread,soboloppang,소보로빵,76,310,6,7,40,220
+빵_과자,꽈배기,Twisted bread,kkwabaegi,꽈배기,55,160,4,5,25,240
+빵_과자,스위트롤,Sweet Roll,kkwabaegi,seuwiteulol,30,165,3,9.9,18,95
+만두,군만두,Fried dumplings,gunmandu,군만두,100,250,8,11,32,131
+만두,김치만두,Kimchi dumplings,gimchimandu,김치만두,100,170,8,6,25,350
+전,배추전,Cabbage pancake,baechujeon,배추전,100,110,2,5,16,250

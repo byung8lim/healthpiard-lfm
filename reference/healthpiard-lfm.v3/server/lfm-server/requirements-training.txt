@@ -1,0 +1,4 @@
+# Separate worker virtualenv: install requirements.txt plus TensorFlow CPU
+-r requirements.txt
+tensorflow-cpu==2.18.1
+numpy>=1.26,<2.1

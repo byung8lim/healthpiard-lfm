@@ -1,0 +1,24 @@
+server:
+  port: ${ADMIN_PORT:8090}
+spring:
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 300MB
+  datasource:
+    url: ${ADMIN_JDBC_URL:jdbc:mysql://127.0.0.1:3306/healthpiard?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+    username: ${ADMIN_DB_USER:wbl}
+    password: ${ADMIN_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+management: {}
+app:
+  lfm-base: ${LFM_API_BASE:http://127.0.0.1:8080}
+  lfm-token: ${LFM_ADMIN_TOKEN:}
+  admin-user: ${WEB_ADMIN_USER:admin}
+  admin-password: ${WEB_ADMIN_PASSWORD:}
+  importer-base: ${IMPORTER_BASE:http://importer:8092}
+  importer-token: ${IMPORTER_TOKEN:}

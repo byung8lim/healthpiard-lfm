@@ -1,0 +1,1 @@
+UPDATE image_quality q JOIN class_assignment a ON a.image_id=q.image_id SET q.status=:target, q.reason_code='ADMIN_CLASS_REVIEW', q.checked_at=UTC_TIMESTAMP(6) WHERE a.food_class_id=:classId AND q.status=:source

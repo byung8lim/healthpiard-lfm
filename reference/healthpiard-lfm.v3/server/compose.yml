@@ -1,0 +1,168 @@
+name: healthpiard
+
+# Use: docker compose --env-file config.env up -d
+# Application images rebuild from source on up, using Docker's layer cache.
+# config.env values are alphanumeric to avoid DB URL password parsing issues.
+# No credentials are stored in this file.
+x-lfm-environment: &lfm-environment
+  DATABASE_URL: "mysql+pymysql://${MYSQL_USER:?Set MYSQL_USER}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}@mysql:3306/healthpiard?charset=utf8mb4"
+  ADMIN_TOKEN: ${LFM_ADMIN_TOKEN:?Set LFM_ADMIN_TOKEN}
+  DEFAULT_MODEL_FAMILY: efficientnet_lite0
+  OBJECT_ROOT: /data/objects
+  ARTIFACT_ROOT: /data/releases
+  TRAIN_ROOT: /data/training
+  QUALITY_TEST_ROOT: /data/test
+  QUALITY_REPORT_ROOT: /data/reports
+  KERAS_HOME: /data/training/.keras
+  TENSOR_CACHE_ROOT: /data/cache
+  WORKER_LOG_DIR: /data/logs
+  MIN_TOP1_AGREEMENT: ${MIN_TOP1_AGREEMENT:-0.98}
+  MIN_RELEASE_HOLDOUT_ACCURACY: ${MIN_RELEASE_HOLDOUT_ACCURACY:-0.70}
+  MIN_RELEASE_TOP3_ACCURACY: ${MIN_RELEASE_TOP3_ACCURACY:-0.70}
+  MIN_CLASS_HOLDOUT_ACCURACY: ${MIN_CLASS_HOLDOUT_ACCURACY:-0.70}
+  MIN_HOLDOUT_PER_CLASS: ${MIN_HOLDOUT_PER_CLASS:-9}
+  MAX_TFLITE_ABSOLUTE_ERROR: ${MAX_TFLITE_ABSOLUTE_ERROR:-0.02}
+  MIN_RELEASE_CLASSES: ${MIN_RELEASE_CLASSES:-20}
+  MIN_SNAPSHOT_IMAGES_PER_CLASS: ${MIN_SNAPSHOT_IMAGES_PER_CLASS:-30}
+  MIN_SNAPSHOT_HOLDOUT_PER_CLASS: ${MIN_SNAPSHOT_HOLDOUT_PER_CLASS:-5}
+
+x-lfm-volumes: &lfm-volumes
+  - ${HP_IMAGE_DATA:?Set HP_IMAGE_DATA}:/data/objects
+  - ${HP_RELEASE_DATA:?Set HP_RELEASE_DATA}:/data/releases
+  - ${HP_TRAIN_DATA:?Set HP_TRAIN_DATA}:/data/training
+  - ${HP_IMG_TEST:?Set HP_IMG_TEST}:/data/test
+  - ${HP_TEST_REPORTS:?Set HP_TEST_REPORTS}:/data/reports
+  - ${HP_CACHE_DATA:?Set HP_CACHE_DATA}:/data/cache
+  - ${HP_LOG_DATA:?Set HP_LOG_DATA}:/data/logs
+
+services:
+  init-permissions:
+    image: python:3.11-slim-bookworm
+    user: "0:0"
+    restart: "no"
+    environment:
+      HP_UID: ${HP_UID:-1000}
+      HP_GID: ${HP_GID:-1000}
+    volumes:
+      - ${HP_IMAGE_DATA:?Set HP_IMAGE_DATA}:/prepare/objects
+      - ${HP_RELEASE_DATA:?Set HP_RELEASE_DATA}:/prepare/releases
+      - ${HP_TRAIN_DATA:?Set HP_TRAIN_DATA}:/prepare/training
+      - ${HP_CACHE_DATA:?Set HP_CACHE_DATA}:/prepare/cache
+      - ${HP_LOG_DATA:?Set HP_LOG_DATA}:/prepare/logs
+      - ${HP_IMPORT_STATE:?Set HP_IMPORT_STATE}:/prepare/import-state
+      - ${HP_IMPORT_SOURCE:?Set HP_IMPORT_SOURCE}:/prepare/import-source:ro
+    # Recursively fix ownership on writable data only. Import source is read-only and untouched.
+    command: ["sh", "-c", "for d in objects releases training cache logs import-state; do chown -R $${HP_UID}:$${HP_GID} /prepare/$$d || exit 1; find /prepare/$$d -type d -exec chmod u+rwx,g+rwx {} + || exit 1; done; echo Writable-data permissions initialized"]
+    networks: [private]
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--log-bin-trust-function-creators=1"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: healthpiard
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:${MYSQL_HOST_PORT:-3307}:3306"
+    volumes:
+      - ${HP_MYSQL_DATA:?Set HP_MYSQL_DATA}:/var/lib/mysql
+      - ./mysql-init/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql -uroot -h127.0.0.1 healthpiard -N -e 'SHOW TABLES' | grep -q food_class"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+    networks: [private]
+
+  lfm-api:
+    image: healthpiard-lfm-api:efficientnet-lite0
+    pull_policy: build
+    build: {context: ./lfm-server, dockerfile: Dockerfile.api}
+    restart: unless-stopped
+    depends_on:
+      init-permissions: {condition: service_completed_successfully}
+      mysql: {condition: service_healthy}
+    environment: *lfm-environment
+    user: "${HP_UID:-1000}:${HP_GID:-1000}"
+    volumes: *lfm-volumes
+    expose:
+      - "8080"
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/openapi.json',timeout=5)"]
+      interval: 15s
+      retries: 12
+      timeout: 8s
+
+  lfm-worker:
+    image: healthpiard-lfm-worker:efficientnet-lite0
+    pull_policy: build
+    build: {context: ./lfm-server, dockerfile: Dockerfile.worker}
+    restart: unless-stopped
+    depends_on:
+      init-permissions: {condition: service_completed_successfully}
+      mysql: {condition: service_healthy}
+    environment:
+      <<: *lfm-environment
+      TF_CPP_MIN_LOG_LEVEL: '2'
+      TF_NUM_INTRAOP_THREADS: ${TF_INTRAOP_THREADS:-8}
+      LFM_CPU_CORES: ${TF_INTRAOP_THREADS:-8}
+      CACHE_PREPROCESS_WORKERS: ${CACHE_PREPROCESS_WORKERS:-4}
+      DATASET_PARALLEL_BATCHES: ${DATASET_PARALLEL_BATCHES:-2}
+      TF_NUM_INTEROP_THREADS: '2'
+    user: "${HP_UID:-1000}:${HP_GID:-1000}"
+    volumes: *lfm-volumes
+    networks: [private]
+    stop_grace_period: 120s
+
+  importer:
+    build: {context: ./importer}
+    restart: unless-stopped
+    depends_on:
+      init-permissions: {condition: service_completed_successfully}
+      lfm-api: {condition: service_healthy}
+    environment:
+      IMPORTER_TOKEN: ${IMPORTER_TOKEN:?Set IMPORTER_TOKEN}
+      LFM_ADMIN_TOKEN: ${LFM_ADMIN_TOKEN:?Set LFM_ADMIN_TOKEN}
+      LFM_BASE_URL: http://lfm-api:8080
+    user: "${HP_UID:-1000}:${HP_GID:-1000}"
+    volumes:
+      - ${HP_IMPORT_SOURCE:?Set HP_IMPORT_SOURCE}:/imports:ro
+      - ${HP_IMPORT_STATE:?Set HP_IMPORT_STATE}:/state
+    networks: [private]
+
+  admin:
+    image: healthpiard-admin:efficientnet-lite0
+    pull_policy: build
+    build: {context: ./admin-server}
+    restart: unless-stopped
+    depends_on:
+      init-permissions: {condition: service_completed_successfully}
+      lfm-api: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+      importer: {condition: service_started}
+    environment:
+      ADMIN_PORT: '8081'
+      WEB_ADMIN_USER: ${WEB_ADMIN_USER:-admin}
+      WEB_ADMIN_PASSWORD: ${WEB_ADMIN_PASSWORD:?Set WEB_ADMIN_PASSWORD}
+      LFM_API_BASE: http://lfm-api:8080
+      LFM_ADMIN_TOKEN: ${LFM_ADMIN_TOKEN:?Set LFM_ADMIN_TOKEN}
+      ADMIN_JDBC_URL: 'jdbc:mysql://mysql:3306/healthpiard?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC'
+      ADMIN_DB_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      ADMIN_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      IMPORTER_BASE: http://importer:8092
+      IMPORTER_TOKEN: ${IMPORTER_TOKEN:?Set IMPORTER_TOKEN}
+    volumes:
+      - ${HP_IMAGE_DATA:?Set HP_IMAGE_DATA}:/data/objects:ro
+      - ${HP_LOG_DATA:?Set HP_LOG_DATA}:/data/worker-logs:ro
+      - ${HP_TRAIN_DATA:?Set HP_TRAIN_DATA}:/data/training:ro
+    ports:
+      - "${ADMIN_PORT:-8081}:8081"
+    networks: [private]
+    mem_limit: 1g
+
+networks:
+  private: {}

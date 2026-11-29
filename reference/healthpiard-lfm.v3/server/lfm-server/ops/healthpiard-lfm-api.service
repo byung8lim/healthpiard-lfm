@@ -1,0 +1,16 @@
+[Unit]
+Description=Healthpiard LFM V008 API
+After=network-online.target mysqld.service
+Wants=network-online.target
+[Service]
+Type=simple
+User=healthpiard
+Group=healthpiard
+WorkingDirectory=/opt/healthpiard/lfm
+EnvironmentFile=/etc/healthpiard/lfm.env
+ExecStart=/opt/healthpiard/lfm/.venv-api/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

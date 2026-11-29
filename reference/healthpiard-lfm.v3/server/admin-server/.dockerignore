@@ -1,0 +1,10 @@
+.git
+**/.git
+**/node_modules
+**/dist
+**/target
+**/.venv*
+**/.env
+**/.env.*
+*.zip
+ops/admin-docker.env

@@ -1,0 +1,16 @@
+[Unit]
+Description=Healthpiard LFM V008 training worker
+After=network-online.target mysqld.service
+Wants=network-online.target
+[Service]
+Type=simple
+User=healthpiard
+Group=healthpiard
+WorkingDirectory=/opt/healthpiard/lfm
+EnvironmentFile=/etc/healthpiard/lfm.env
+ExecStart=/opt/healthpiard/lfm/.venv-worker/bin/python -m app.worker
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

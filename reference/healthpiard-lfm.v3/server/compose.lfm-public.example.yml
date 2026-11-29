@@ -1,0 +1,6 @@
+# Optional: only when mobile feeders need direct access to LFM API.
+# docker compose -f compose.yml -f compose.lfm-public.example.yml --env-file config.env up -d
+services:
+  lfm-api:
+    ports:
+      - "${LFM_PORT:-18080}:8080"
