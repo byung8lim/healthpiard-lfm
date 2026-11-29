@@ -1,5 +1,5 @@
 """Golden 후보 및 버전 API; Phase 2 §2.6/§9.6, 쟁점-06, P1."""
-from fastapi import APIRouter, HTTPException, Request, Depends
+from fastapi import APIRouter, HTTPException, Request, Depends, status
 from pydantic import BaseModel
 from app.api.middleware.auth import principal
 from app.golden import service
@@ -16,8 +16,8 @@ def versions(body:VersionRequest,request:Request,actor:str=Depends(principal)):
     approver=request.app.state.services.get("approver_resolver",lambda _actor: _actor)(actor)
     try:return {"golden_version_id":service.publish_version(request.app.state.services["session"],body.candidate_ids,body.reason,approver,body.idempotency_key)}
     except ValueError as exc:raise HTTPException(400,str(exc)) from exc
-@router.post("/bootstrap-from-hold-out-split")
+@router.post("/bootstrap-from-hold-out-split", status_code=status.HTTP_201_CREATED)
 def bootstrap(body:BootstrapRequest,request:Request,actor:str=Depends(principal)):
     try:return {"golden_version_id":service.bootstrap_from_hold_out_split(request.app.state.services["session"],body.snapshot_id,body.development_exposure_status,actor)}
-    except NotImplementedError as exc:raise HTTPException(501,str(exc)) from exc
-    except ValueError as exc:raise HTTPException(400,str(exc)) from exc
+    except LookupError as exc:raise HTTPException(404,str(exc)) from exc
+    except ValueError as exc:raise HTTPException(422,str(exc)) from exc

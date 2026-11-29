@@ -1,6 +1,15 @@
 """Cycle 2 기본 config-registry 키 정의; Phase 2 §2/쟁점-01~06, P2/P5."""
 # Cycle 1 기본 키 원본은 현재 저장소에 이관되지 않았다. bootstrap은 빈 목록도 허용한다.
-CYCLE1_DEFAULT_KEYS = []
+CYCLE1_DEFAULT_KEYS = [
+    {"namespace": "class", "key_name": "min_accuracy", "type": "float", "default": 0.80, "range": [0.0, 1.0]},
+    {"namespace": "class", "key_name": "min_image_count", "type": "int", "default": 30, "range": [1, 1000000]},
+    {"namespace": "release", "key_name": "min_class_count", "type": "int", "default": 2, "range": [1, 10000]},
+]
+PIPELINE_QUALITY_KEYS = [
+    {"namespace": "pipeline", "key_name": "quality.min_blur_variance", "type": "int", "default": 50, "range": [1, 10000]},
+    {"namespace": "pipeline", "key_name": "quality.brightness_range", "type": "array", "default": [0.15, 0.95]},
+    {"namespace": "pipeline", "key_name": "quality.max_noise", "type": "float", "default": 0.3, "range": [0.0, 1.0]},
+]
 CYCLE2_DEFAULT_KEYS = [
     {"namespace": "pretrain", "key_name": "loop.bleed_exclusion_counter_mode", "type": "string", "default": "separate", "allowed": ["separate", "shared"]},
     {"namespace": "pretrain", "key_name": "loop.data_wait_timeout_hours", "type": "int", "default": None, "nullable": True, "range": [1, 720]},
@@ -20,7 +29,4 @@ CYCLE2_DOMAIN_KEYS = [
     {"namespace": "release", "key_name": "device_agreement_threshold", "type": "float", "default": 0.95, "range": [0.0, 1.0]},
     {"namespace": "release", "key_name": "min_top1", "type": "float", "default": 0.80, "range": [0.0, 1.0]},
     {"namespace": "release", "key_name": "min_top3", "type": "float", "default": 0.70, "range": [0.0, 1.0]},
-    {"namespace": "release", "key_name": "min_class_count", "type": "int", "default": 2, "range": [1, 100000]},
-    {"namespace": "class", "key_name": "min_accuracy", "type": "float", "default": 0.80, "range": [0.0, 1.0]},
-    {"namespace": "class", "key_name": "min_image_count", "type": "int", "default": 30, "range": [1, 1000000]},
 ]
