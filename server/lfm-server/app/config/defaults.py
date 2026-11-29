@@ -1,4 +1,6 @@
 """Cycle 2 기본 config-registry 키 정의; Phase 2 §2/쟁점-01~06, P2/P5."""
+# Cycle 1 기본 키 원본은 현재 저장소에 이관되지 않았다. bootstrap은 빈 목록도 허용한다.
+CYCLE1_DEFAULT_KEYS = []
 CYCLE2_DEFAULT_KEYS = [
     {"namespace": "pretrain", "key_name": "loop.bleed_exclusion_counter_mode", "type": "string", "default": "separate", "allowed": ["separate", "shared"]},
     {"namespace": "pretrain", "key_name": "loop.data_wait_timeout_hours", "type": "int", "default": None, "nullable": True, "range": [1, 720]},
