@@ -1,0 +1,1 @@
+import { api } from './client'; export const feedbackApi = { forVerification: (id: string) => api(`/admin-api/field-feedback/${id}/for-verification`), submit: (id: string, body: unknown) => api(`/admin-api/field-feedback/${id}/blind-verifications`, { method: 'POST', body: JSON.stringify(body) }) };

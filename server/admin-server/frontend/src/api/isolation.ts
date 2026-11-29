@@ -1,0 +1,1 @@
+import { api } from './client'; export const isolationApi = { list: () => api('/admin-api/isolation'), approve: (body: unknown) => api('/admin-api/isolation/bulk-approvals', { method: 'POST', body: JSON.stringify(body) }) };
