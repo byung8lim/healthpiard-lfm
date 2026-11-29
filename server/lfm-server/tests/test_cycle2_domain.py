@@ -69,7 +69,7 @@ def test_cycle2_domain_config_defaults_are_present():
     keys = {(x["namespace"], x["key_name"]): x["default"] for x in CYCLE2_DOMAIN_KEYS}
     assert keys[("bleed", "formula_a.tau_f")] == .2
     assert keys[("release", "device_agreement_threshold")] == .95
-    assert len(CYCLE2_DOMAIN_KEYS) == 9
+    assert len(CYCLE2_DOMAIN_KEYS) == 6
 
 
 def test_impact_state_machine_is_sequential():
