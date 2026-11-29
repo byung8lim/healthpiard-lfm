@@ -28,3 +28,4 @@
 - [2026-11-29 KST] [Phase 2 / Gate 2] ✅ **사용자 (A) 승인** | Phase 2 최종본 확정 | Phase 3 Cycle 1~5 범위 수용 (데이터→Evaluation→파이프라인→Release+feeder→Admin UI)
 - [2026-11-29 KST] [Phase 3 / Cycle 1 - Step 1] 리팩토링 시작 (Refactor=Codex, 홀수 사이클) | 브랜치: `refactor/cycle-01` | 범위: 데이터 레이어 (SQL 마이그레이션 + config-registry + approval-ledger + pipeline_run_ledger + isolation 기본 거부 + 프로젝트 스캐폴드) | 지시서: `prompts/phase3_cycle01_refactor.md`
 - [2026-11-29 KST] [Phase 3 / Cycle 1 - Step 1] ⏸️ **사용자 지시로 중지** | Codex는 아무 파일도 생성하지 못한 상태 | 사유: 구현 전에 기능·설계의 논리적 검증을 수차례 거친 후 진행 방침 확정 | `refactor/cycle-01` 브랜치와 지시서는 보존(재사용 대비) | 메모리 등록: `feedback-healthpiard-verify-before-impl`
+- [2026-11-29 KST] [Phase 2.5 / 프레임워크] 논리 검증 및 보완 프레임워크 제안 (6개 모드 A~F, 사이클 구조, 발견 등급, Gate 조건) | 상태: 사용자 승인 대기 | 산출물: `docs/agents/phase2.5-논리검증/verification_framework.md`
