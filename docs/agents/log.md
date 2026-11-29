@@ -20,4 +20,6 @@
 - [2026-11-29 KST] [Phase 1 / Cycle 1 - Step 4] 취합본 (Orchestrator=Claude) | 상태: 완료 | 산출물: `docs/agents/phase1-기능목표/cycle-01/04_취합_claude.md`, `05_승인기록.md` 뼈대 | 권고: (A) 승인
 - [2026-11-29 KST] [Phase 1 / Cycle 1 - Step 5] Gate 1 사용자 승인 요청 | 상태: 대기 중 | 요청 문서: 03_재작성_codex.md + 04_취합_claude.md
 - [2026-11-29 KST] [Phase 1 / Gate 1] ✅ **사용자 (A) 승인** | Phase 1 최종본 확정 | 산출물: `05_승인기록.md` | 정정: 취합본 §5.3의 Phase 2 Cycle 1 역할 배정을 홀수(Codex 초안)로 수정
-- [2026-11-29 KST] [Phase 2 / Cycle 1 - Step 1] 초안 작성 시작 (Author=Codex, workspace-write) | 지시서: `prompts/phase2_cycle01_draft.md` | 산출물 예정: `docs/agents/phase2-아키텍처/cycle-01/01_초안_codex.md`
+- [2026-11-29 KST] [Phase 2 / Cycle 1 - Step 1] 초안 작성 (Author=Codex, workspace-write) | 상태: 완료 | 산출물: `docs/agents/phase2-아키텍처/cycle-01/01_초안_codex.md` (74KB, 576줄, §4.2 다섯 필수 항목 + 7 이관 쟁점 모두 포함)
+- [2026-11-29 KST] [Phase 2 / Cycle 1 - Step 2] 검토 작성 (Reviewer=Claude) | 상태: 완료 | 산출물: `docs/agents/phase2-아키텍처/cycle-01/02_검토_claude.md` | 제안: [필수]4 [권장]3 [참고]2 (스키마 공백·측정 포인트 중심)
+- [2026-11-29 KST] [Phase 2 / Cycle 1 - Step 3] 재작성 시작 (Author=Codex, workspace-write) | 지시서: `prompts/phase2_cycle01_rewrite.md`
