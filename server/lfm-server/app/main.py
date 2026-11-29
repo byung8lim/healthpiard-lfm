@@ -1,10 +1,9 @@
-"""FastAPI scaffold; Phase 2 ?1, P8."""
+"""FastAPI app assembly; Phase 2 §2.6/§9, 쟁점-01~07, P8."""
 from fastapi import FastAPI
 
 app = FastAPI(title="Healthpiard LFM API", version="4.0.0")
-app.state.services = {}  # Cycle 3?? ??? ???? ???
+app.state.services = {}
 
-@app.get("/health")
-def health() -> dict[str, str]:
-    """??? ?? ??; Phase 2 ?1, P8."""
-    return {"status": "ok"}
+from app.api.routes import health, applicability, field_feedback, isolation, cycle, golden, training, release, impact
+for route_module in (health, applicability, field_feedback, isolation, cycle, golden, training, release, impact):
+    app.include_router(route_module.router)
