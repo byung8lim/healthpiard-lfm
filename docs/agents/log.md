@@ -53,3 +53,6 @@
 - [2026-11-29 KST] [Phase 3 / Cycle 3 - 시작] 홀수 사이클 → Codex 리팩토링, Claude 검토 | 브랜치: refactor/cycle-03
 - [2026-11-29 KST] [Phase 3 / Cycle 3 - 실행] Codex 완료: storage(완료) + pipeline(부분) + API 17엔드포인트(부분) + migration validation(제한) + config bootstrap(부분). Golden isolated bootstrap 미완료 (dataset_snapshot.development_exposure_status 스키마 부재 → V004 이관) | 75 tests passing
 - [2026-11-29 KST] [Phase 3 / Cycle 3 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-03 → main 병합 (`--no-ff`) | 40 files · 1133+ insertions | `main: 1f0869d..b18f9fb` | 다음: Cycle 4 (V004 + Golden bootstrap + 품질 분류기 + feeder Flutter + field_feedback 폐곡선)
+- [2026-11-29 KST] [Phase 3 / Cycle 4 - 시작] 짝수 사이클 → Claude 설계 + Codex 실행 | 브랜치: refactor/cycle-04
+- [2026-11-29 KST] [Phase 3 / Cycle 4 - 실행] Codex 완료: V004·Golden bootstrap·품질 분류기·feeder Flutter 11파일·feedback loop·config keys | 90 tests passing | V001~V004 structure OK | Cycle 3 이관 6건 전부 해결
+- [2026-11-29 KST] [Phase 3 / Cycle 4 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-04 → main 병합 (`--no-ff`) | 32 files · 941+ insertions | `main: f50dcdf..3f1abae` | 다음: Cycle 5 마지막 (Admin UI + OAuth + 운영자 엔티티 + MySQL Docker)
