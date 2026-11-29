@@ -56,3 +56,8 @@
 - [2026-11-29 KST] [Phase 3 / Cycle 4 - 시작] 짝수 사이클 → Claude 설계 + Codex 실행 | 브랜치: refactor/cycle-04
 - [2026-11-29 KST] [Phase 3 / Cycle 4 - 실행] Codex 완료: V004·Golden bootstrap·품질 분류기·feeder Flutter 11파일·feedback loop·config keys | 90 tests passing | V001~V004 structure OK | Cycle 3 이관 6건 전부 해결
 - [2026-11-29 KST] [Phase 3 / Cycle 4 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-04 → main 병합 (`--no-ff`) | 32 files · 941+ insertions | `main: f50dcdf..3f1abae` | 다음: Cycle 5 마지막 (Admin UI + OAuth + 운영자 엔티티 + MySQL Docker)
+- [2026-11-29 KST] [Phase 3 / Cycle 5 - 시작] 홀수 사이클 → Codex 리팩토링, Claude 검토 | 브랜치: refactor/cycle-05 | 범위: Admin UI(React+TS+Vite 재구성, MutationObserver 폐기) + OAuth·세션 + 운영자 엔티티 + rate limit·CORS + Docker·bootstrap
+- [2026-11-29 KST] [Phase 3 / Cycle 5 - 실행] Codex 완료: V005(operator·role·session 4테이블) + auth 6모듈 + 미들웨어 통합 + bootstrap 3스크립트 + rate_limit·CORS + Admin UI 23파일 + Docker compose/Dockerfile | 96 tests passing (목표 110+ 미달) | Codex 정직 보고: **Phase 3 전체 완료 기준 미충족** (C1·C2 미검증, C6·C8 미충족)
+- [2026-11-29 KST] [Phase 3 / Cycle 5 - 검토] Claude 완료 판단: 섹션 A 완료, B~F 뼈대만 · Phase 4 품질 검증 이관 권장 | 산출물: `docs/agents/phase3-리팩토링/cycle-05/05_완료판단.md`
+- [2026-11-29 KST] [Phase 3 / Cycle 5 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-05 → main 병합 (`--no-ff`) | 57 files · 972+ insertions | `main: 7a5ac9c..e161c57` | **Phase 3 종료** · 미충족 C1·C2·C3·C6·C7·C8 전부 Phase 4로 이관
+- [2026-11-29 KST] [Phase 3 종료] Cycle 1~5 완료 (data→Evaluation→REST/state machine→V004+feeder→Admin UI/OAuth). 다음: **Phase 4 (품질 검증)** 설계 — MySQL 통합 · capability 전면 강제 · UI 빌드·Vitest · Docker 실행 · 테스트 110+ · Golden 운영 검증 · C1~C8 최종 평가
