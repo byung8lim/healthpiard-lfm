@@ -1,0 +1,2 @@
+import { useState } from 'react'; import { useNavigate } from 'react-router-dom'; import { session } from '../store/session';
+export default function LoginPage() { const [token,setToken]=useState(''); const nav=useNavigate(); return <main className="login"><h1>운영자 로그인</h1><p>OAuth 연동 전 개발용 bearer token을 입력하세요.</p><input aria-label="토큰" value={token} onChange={e=>setToken(e.target.value)} /><button onClick={()=>{session.setToken(token);nav('/');}}>세션 시작</button></main>; }

@@ -1,0 +1,1 @@
+import { api } from './client'; export const goldenApi = { list: () => api('/admin-api/golden-sets'), bootstrap: (body: unknown) => api('/admin-api/golden-sets/bootstrap-from-hold-out-split', { method: 'POST', body: JSON.stringify(body) }) };
