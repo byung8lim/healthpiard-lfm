@@ -50,3 +50,6 @@
 - [2026-11-29 KST] [Phase 3 / Cycle 2 - 실행] Codex 완료: V003 (20 테이블+FK4) + 7 서비스 모듈(snapshot·golden·training·evaluation 7서브·release·field_feedback·impact) + config_defaults 9키 + 50 tests passing | Codex 투명 한계 보고 (storage·MySQL적용·REST API 미연결)
 - [2026-11-29 KST] [Phase 3 / Cycle 2 - 검토] Claude 완료 판단: C4·C5·C8 충족, C1·C2·C3·C6·C7 부분, 쟁점 반영 완료
 - [2026-11-29 KST] [Phase 3 / Cycle 2 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-02 → main 병합 (`--no-ff`) | 42 files · 1622+ insertions | `main: 34e3222..fc20238` | 다음: Cycle 3 (REST API + storage + MySQL 검증 + state machine)
+- [2026-11-29 KST] [Phase 3 / Cycle 3 - 시작] 홀수 사이클 → Codex 리팩토링, Claude 검토 | 브랜치: refactor/cycle-03
+- [2026-11-29 KST] [Phase 3 / Cycle 3 - 실행] Codex 완료: storage(완료) + pipeline(부분) + API 17엔드포인트(부분) + migration validation(제한) + config bootstrap(부분). Golden isolated bootstrap 미완료 (dataset_snapshot.development_exposure_status 스키마 부재 → V004 이관) | 75 tests passing
+- [2026-11-29 KST] [Phase 3 / Cycle 3 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-03 → main 병합 (`--no-ff`) | 40 files · 1133+ insertions | `main: 1f0869d..b18f9fb` | 다음: Cycle 4 (V004 + Golden bootstrap + 품질 분류기 + feeder Flutter + field_feedback 폐곡선)
