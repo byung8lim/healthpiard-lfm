@@ -61,3 +61,7 @@
 - [2026-11-29 KST] [Phase 3 / Cycle 5 - 검토] Claude 완료 판단: 섹션 A 완료, B~F 뼈대만 · Phase 4 품질 검증 이관 권장 | 산출물: `docs/agents/phase3-리팩토링/cycle-05/05_완료판단.md`
 - [2026-11-29 KST] [Phase 3 / Cycle 5 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-05 → main 병합 (`--no-ff`) | 57 files · 972+ insertions | `main: 7a5ac9c..e161c57` | **Phase 3 종료** · 미충족 C1·C2·C3·C6·C7·C8 전부 Phase 4로 이관
 - [2026-11-29 KST] [Phase 3 종료] Cycle 1~5 완료 (data→Evaluation→REST/state machine→V004+feeder→Admin UI/OAuth). 다음: **Phase 4 (품질 검증)** 설계 — MySQL 통합 · capability 전면 강제 · UI 빌드·Vitest · Docker 실행 · 테스트 110+ · Golden 운영 검증 · C1~C8 최종 평가
+- [2026-11-29 KST] [Phase 4 설계 사이클 시작] 쟁점 7개 틀 승인. 쟁점-P4-01(검증 범위) Step 1·2 완료 (`01_쟁점_P4-01_claude분석.md`, `02_쟁점_P4-01_codex검토.md`)
+- [2026-12-02 KST] [Phase 4 설계 사이클 중단] Codex 검토에서 TFLite 변환 코드·Golden 바이트 접근 경로 부재 발견 → 설계 일관성 검증 실시 (Phase 2 §2.6·§4.1·§4.7·§5 RTM 확인) → **사용자 판정 "실행 누락"** → AGENTS.md §5.1 긴급 절차 **발동 안 함** → Phase 3 보완 사이클(Cycle 6) 신설 결정. 산출물: `02a_설계일관성검증_claude.md`
+- [2026-12-02 KST] [AGENTS.md 개정] §5.1 "아키텍처 일관성 결함 발견 시 긴급 절차" 신설 (작업중단 → 리팩토링 → 아키텍처 재설계 → Phase/태스크 재정의 → 진행). 판정 기준(설계 일관성 결함 vs 실행 누락) 포함
+- [2026-12-02 KST] [Phase 3 / Cycle 6 - 신설] Phase 3 보완 사이클. 보완 대상: GoldenManifestReader(§4.1), InferenceAdapter(§4.1·§4.7), Keras→TFLite Float32 변환(§2.6). 참고 기준선: `reference/healthpiard-lfm.v3/server/lfm-server/app/trainer/export.py:22-38,43-72` | 다음: 쟁점-C6-01(담당·범위·일정) 다각도 분석
