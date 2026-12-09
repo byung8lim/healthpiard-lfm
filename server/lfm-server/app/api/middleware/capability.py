@@ -7,10 +7,7 @@ def require_capability(capability: str):
     """주어진 capability를 보유한 운영자만 허용하는 FastAPI 의존성을 반환한다."""
     def _check(request: Request, actor: str = Depends(principal)) -> str:
         resolver = request.app.state.services.get("capability_resolver")
-        if resolver is None:
-            # capability 체계 미초기화 시 인증만으로 통과 (개발 환경)
-            return actor
-        if not resolver(actor, capability):
+        if resolver is None or not resolver(actor, capability):
             raise HTTPException(403, f"capability '{capability}' required")
         return actor
     return _check
