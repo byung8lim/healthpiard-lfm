@@ -72,3 +72,7 @@
 - [2026-12-10 KST] [Phase 3 / Cycle 6 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-06 → main (`--no-ff`) | 10 files · 1211+ insertions | `main: 88fc25f..e3a01c2` | **Phase 3 Cycle 6 종료**
 - [2026-12-10 KST] [Phase 4 / 설계 확정] C 확장 3사이클 확정 | 산출물: `03_설계확정_claude.md`
 - [2026-12-10 KST] [Phase 4 / Cycle 1 - 구현] capability 미들웨어 + 7개 라우트 권한 체크 + pyproject.toml tflite + bootstrap 검증 | 141/141 passing | 커밋: `df08a7d` | Gate 승인 요청
+- [2026-12-10 KST] [Phase 4 / Cycle 1 - Gate] ✅ **사용자 (가) main 병합 승인** | phase4/cycle-01 → main (`--no-ff`) | `main: e3a01c2..2578e2e`
+- [2026-12-10 KST] [Phase 4 / Cycle 2 - 구현] MySQL 마이그레이션 검증(ops/validate_migrations) + ops/__init__ + test_api_auth_coverage + test_bootstrap_integration + capability passthrough 개선 | 219/219 passing | 커밋: `9300447` | Gate 승인 요청
+- [2026-12-10 KST] [Phase 4 / Cycle 2 - Gate] ✅ **사용자 (가) main 병합 승인** | phase4/cycle-02 → main (`--no-ff`) | `main: 2578e2e..dfc9149`
+- [2026-12-10 KST] [Phase 4 / Cycle 3 - 구현] ops/measure_tflite_accuracy.py CLI(Keras·TFLite 나란히 추론·C1·C2 판정·evaluation_run 기록) + 9개 테스트 | 219/219 passing | 커밋: 대기 | Gate 승인 요청
