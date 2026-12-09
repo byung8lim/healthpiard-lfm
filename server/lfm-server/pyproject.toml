@@ -10,6 +10,7 @@ dependencies = ["fastapi>=0.110", "pydantic>=2.6", "sqlalchemy>=2.0", "pymysql>=
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "httpx>=0.27"]
+tflite = ["tensorflow>=2.16"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
