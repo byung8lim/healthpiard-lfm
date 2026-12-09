@@ -29,11 +29,18 @@ def test_authenticated_route_rejects_bad_token(monkeypatch):
     response=TestClient(app).get("/admin-api/field-feedback/e/for-verification",headers={"Authorization":"Bearer wrong"})
     assert response.status_code==401
 
-def test_applicability_requires_database():
-    response=TestClient(app).get("/api/v1/releases/r/applicability?device_cert_id=d")
+def test_applicability_requires_database(monkeypatch):
+    monkeypatch.setitem(app.state.services, "verify_token", lambda token: "operator" if token == "valid" else None)
+    monkeypatch.setitem(app.state.services, "capability_resolver", lambda actor, capability: capability == "release.applicability.view")
+    response=TestClient(app).get("/api/v1/releases/r/applicability?device_cert_id=d", headers={"Authorization":"Bearer valid"})
     assert response.status_code==503
 
 def test_auth_not_configured_is_unavailable(monkeypatch):
     monkeypatch.delenv("BEARER_TOKEN",raising=False)
-    response=TestClient(app).get("/admin-api/field-feedback/e/for-verification")
+    response=TestClient(app).get("/admin-api/field-feedback/e/for-verification", headers={"Authorization": "Bearer unverified"})
     assert response.status_code==503
+
+def test_missing_token_is_unauthorized_when_auth_not_configured(monkeypatch):
+    monkeypatch.delenv("BEARER_TOKEN", raising=False)
+    response = TestClient(app).get("/admin-api/field-feedback/e/for-verification")
+    assert response.status_code == 401

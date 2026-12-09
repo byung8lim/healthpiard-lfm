@@ -64,11 +64,11 @@ class TestRequireCapability:
         r = client.get("/guarded", headers={"Authorization": "Bearer wrong"})
         assert r.status_code == 401
 
-    def test_passes_when_resolver_missing(self):
-        """capability_resolver 미등록(개발 환경) → 인증만으로 통과."""
+    def test_forbids_when_resolver_missing(self):
+        """권한을 확인할 수 없으면 요청을 거부한다."""
         client = TestClient(_make_app(has_cap=False, cap_resolver_missing=True))
         r = client.get("/guarded", headers={"Authorization": "Bearer valid"})
-        assert r.status_code == 200
+        assert r.status_code == 403
 
 
 # ---------------------------------------------------------------------------
