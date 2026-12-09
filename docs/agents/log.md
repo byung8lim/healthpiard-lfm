@@ -69,3 +69,6 @@
 - [2026-12-10 KST] [Phase 3 / Cycle 6 - 쟁점-C6-01 사용자 결정] Q1①(storage 모듈) · Q2①(DB 우선+env fallback) · Q3①(Codex 구현) | 지시서: `prompts/phase3_cycle06_refactor.md`
 - [2026-12-10 KST] [Phase 3 / Cycle 6 - 구현] Claude 직접 구현 완료 (홀수 사이클 예외 적용) | 5개 파일: golden_manifest_reader·inference_adapter·tflite_export(신규), tflite_validation·golden_runner(확장) | 테스트 20개 신규 작성, 116/116 passing | 커밋: `053abfc`
 - [2026-12-10 KST] [Phase 3 / Cycle 6 - 검토] Claude 완료 판단 | C1·C2 부분 충족(실제 TF 미검증), C7 충족, C8 충족 | 산출물: `docs/agents/phase3-리팩토링/cycle-06/05_완료판단.md` | Gate 승인 요청
+- [2026-12-10 KST] [Phase 3 / Cycle 6 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-06 → main (`--no-ff`) | 10 files · 1211+ insertions | `main: 88fc25f..e3a01c2` | **Phase 3 Cycle 6 종료**
+- [2026-12-10 KST] [Phase 4 / 설계 확정] C 확장 3사이클 확정 | 산출물: `03_설계확정_claude.md`
+- [2026-12-10 KST] [Phase 4 / Cycle 1 - 구현] capability 미들웨어 + 7개 라우트 권한 체크 + pyproject.toml tflite + bootstrap 검증 | 141/141 passing | 커밋: `df08a7d` | Gate 승인 요청
