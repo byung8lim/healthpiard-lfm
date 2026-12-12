@@ -1,0 +1,38 @@
+화면ID,화면명,유형,경로,상위화면,요구사항,구현상태,비고
+LFM.AUTH.LOGIN,로그인,등록,/login,,F-AUTH-01,구현,Bearer 토큰 세션 발급
+LFM.DASH.01,운영 요약 대시보드,조회,/,LFM.AUTH.LOGIN,,뼈대,영향보고서·cycle 카운트
+LFM.CLASS.LIST,음식 클래스 목록,목록,/classes,,P2,미구현,
+LFM.CLASS.CREATE,클래스 등록,등록,/classes/new,LFM.CLASS.LIST,P2,미구현,
+LFM.CLASS.DETAIL,클래스 상세·수정,상세,/classes/:id,LFM.CLASS.LIST,P2,미구현,
+LFM.IMG.IMPORT,이미지 일괄 Import,실행,/images/import,,P5,미구현,디렉터리 선택·진행·결과
+LFM.IMG.LIST,이미지 목록,목록,/images,,P5,미구현,
+LFM.IMG.DETAIL,이미지 상세,상세,/images/:id,LFM.IMG.LIST,P5,미구현,
+LFM.QUAL.LIST,품질 판정 목록,목록,/quality,,P5 P6,미구현,
+LFM.ISOL.LIST,격리 이미지 목록,목록,/isolation,,P6 P7,뼈대,
+LFM.ISOL.DETAIL,격리 상세·복원,상세,/isolation/:id,LFM.ISOL.LIST,P6,미구현,
+LFM.ISOL.BULK,격리 일괄 승인,실행,/isolation/bulk,LFM.ISOL.LIST,P6,구현,bulk_manifest 기반
+LFM.SNAP.LIST,스냅샷 목록,목록,/snapshots,,P8,미구현,
+LFM.SNAP.CREATE,스냅샷 생성,등록,/snapshots/new,LFM.SNAP.LIST,P8,미구현,
+LFM.SNAP.DETAIL,스냅샷 상세,상세,/snapshots/:id,LFM.SNAP.LIST,P8,미구현,TRAIN/VAL/TEST 분포
+LFM.TRAIN.LIST,학습 목록,목록,/training,,P5 P8,미구현,
+LFM.TRAIN.EXEC,학습 실행,등록,/training/new,LFM.TRAIN.LIST,P5 P8,뼈대,
+LFM.TRAIN.DETAIL,학습 상세·진행,상세,/training/:id,LFM.TRAIN.LIST,P5 P8,미구현,진행률·Epoch·실패 로그
+LFM.CYCLE.LIST,자동 반복 학습 목록,목록,/cycles,,P5,뼈대,
+LFM.CYCLE.DETAIL,사이클 상세·제어,상세,/cycles/:id,LFM.CYCLE.LIST,P5,뼈대,pause/resume/abort
+LFM.EVAL.RESULT,평가 결과 목록,목록,/evaluations,,P1 P3,미구현,
+LFM.EVAL.MATRIX,혼동행렬 시각화,조회,/evaluations/:id/matrix,LFM.EVAL.RESULT,P3 P7,미구현,클래스×클래스 히트맵
+LFM.EVAL.BLEED,Bleed-Class 목록·처리,목록,/evaluations/:id/bleed,LFM.EVAL.RESULT,P4,미구현,탐지 근거·제외 처리
+LFM.GOLDEN.LIST,골든셋 버전 목록,목록,/golden,,P1,뼈대,
+LFM.GOLDEN.CREATE,골든셋 생성·후보 관리,등록,/golden/new,LFM.GOLDEN.LIST,P1,뼈대,
+LFM.REL.LIST,릴리스 목록,목록,/releases,,P2 P8,뼈대,
+LFM.REL.BUILD,릴리스 빌드,실행,/releases/build,LFM.REL.LIST,P2 P4 P8,뼈대,품질 Gate 결과 표시
+LFM.REL.DETAIL,릴리스 상세·승인,상세,/releases/:id,LFM.REL.LIST,P2 P8,뼈대,
+LFM.FEED.LIST,현장 피드백 목록,목록,/feedback,,P6,뼈대,
+LFM.FEED.VERIFY,맹검 검증,실행,/feedback/:id/verify,LFM.FEED.LIST,P6,뼈대,
+LFM.FEED.IMPACT,영향 분석 보고서,목록,/feedback/impact,,P7,미구현,
+LFM.CFG.OPS,품질 기준 설정,설정,/config,,P2,미구현,
+LFM.CFG.HISTORY,설정 변경 이력,목록,/config/history,LFM.CFG.OPS,P2,미구현,
+LFM.OPS.LIST,운영자 목록,목록,/operators,,,미구현,
+LFM.OPS.CREATE,운영자 등록,등록,/operators/new,LFM.OPS.LIST,,미구현,
+LFM.OPS.DETAIL,운영자 상세·수정,상세,/operators/:id,LFM.OPS.LIST,,미구현,
+LFM.ROLE.LIST,역할 목록·관리,목록,/roles,,,미구현,

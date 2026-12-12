@@ -11,8 +11,6 @@ SEED_ROLES = [
     {"role_name":"quality_owner","permissions":["field_feedback.for_verification","field_feedback.full_view","field_feedback.blind_verification_submit","quarterly_report.accept"],"description":"품질 책임자 (쟁점-02 §9.2)"},
     {"role_name":"golden_set_curator","permissions":["golden.candidate.create","golden.candidate.review","golden.version.approve","golden.version.retire"],"description":"Golden Set 큐레이터 (쟁점-06 §9.6)"},
     {"role_name":"admin","permissions":["*"],"description":"플랫폼 관리자"},
-    {"role_name":"reviewer","permissions":["field_feedback.for_verification","impact.view"],"description":"검토자"},
-    {"role_name":"readonly","permissions":["impact.view","release.applicability.view"],"description":"조회 전용"},
 ]
 
 def bootstrap_roles(session):

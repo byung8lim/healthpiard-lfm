@@ -1,0 +1,17 @@
+P-ID,F-ID,설계문서,화면ID,DB테이블,API,TC-ID,상태
+P1,F-EVAL-04,상세설계서§5.2 C1/C2,LFM.REL.BUILD,evaluation_run/model_release,POST /releases/build,TC-EVAL-04,READY
+P1,F-EVAL-05,상세설계서§4.1,—,preprocess_contract,—,TC-EVAL-05,IMPLEMENTED
+P2,F-CFG-01,상세설계서§9.1,LFM.CFG.OPS,dynamic_config_entry,GET/PUT /config,TC-CFG-01-01~04,READY
+P2,F-CFG-02,상세설계서§3.4,LFM.CFG.OPS,config_version_propagation_sample,—,TC-CFG-02-01~02,READY
+P2,F-REL-01,상세설계서§5.2,LFM.REL.BUILD,model_release/release_meta,POST /releases/build,TC-REL-01-01~05,READY
+P3,F-EVAL-02,상세설계서§4.1,LFM.EVAL.MATRIX,confusion_matrix_entry,GET /evaluation/{id}/matrix,TC-EVAL-02-01~04,IMPLEMENTED
+P4,F-EVAL-03,상세설계서§3.3,LFM.EVAL.BLEED,bleed_candidate,GET /evaluation/{id}/bleed,TC-EVAL-03,IMPLEMENTED
+P4,F-REL-02,상세설계서§5.5,LFM.REL.BUILD,bleed_candidate/release_approval,POST /releases/build,TC-REL-02,READY
+P5,F-INGEST-01,상세설계서§3.1,LFM.IMG.LIST,image_object/class_assignment,POST /images,TC-INGEST-01,IMPLEMENTED
+P5,F-INGEST-02,상세설계서§2.1,LFM.IMG.IMPORT,image_object,POST /images/import,TC-INGEST-02,READY
+P5,F-TRAIN-01,상세설계서§5.1,LFM.TRAIN.EXEC,training_run,POST /training,TC-TRAIN-01-01~04,READY
+P5,F-TRAIN-03,상세설계서§4.2,LFM.CYCLE.DETAIL,auto_pretrain_cycle,POST /cycles/{id}/pause·resume·abort,TC-TRAIN-03,IMPLEMENTED
+P6,F-QUAL-04,상세설계서§5.4,LFM.ISOL.BULK,isolation_bulk_manifest,POST /isolation/bulk-approvals,TC-QUAL-04,IMPLEMENTED
+P7,F-EVAL-02,아키텍처정의서§5.3,LFM.EVAL.MATRIX,confusion_matrix_entry,GET /evaluation/{id}/matrix,TC-EVAL-02-02,IMPLEMENTED
+P8,F-SNAP-01,상세설계서§2.1,LFM.SNAP.CREATE,dataset_snapshot,POST /snapshots,TC-SNAP-01,IMPLEMENTED
+P8,F-REL-04,상세설계서§5.3,—,model_release/release_meta,GET /releases/{id}/applicability,TC-REL-04,IMPLEMENTED

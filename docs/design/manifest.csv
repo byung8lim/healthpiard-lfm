@@ -1,0 +1,15 @@
+산출물ID,경로,유형,버전,기준커밋,검증상태,비고
+ARCH-DEF,docs/design/architecture/아키텍처정의서.md,아키텍처정의서,1.0,474d3d9,PASS,Markdown 원본 (PPTX 변환 미완)
+DETAIL-DEF,docs/design/detail/상세설계서.md,상세설계서,1.0,474d3d9,PASS,Markdown 원본
+UI-IA,docs/design/ui/IA.md,IA,1.0,474d3d9,PASS,메뉴 트리 + 역할별 접근
+UI-SCREENS,docs/design/ui/screens.csv,화면 목록,1.0,474d3d9,PASS,37개 화면 등록
+UI-TRAIN-EXEC,docs/design/ui/screens/LFM.TRAIN.EXEC.md,화면 명세,1.0,474d3d9,PASS,학습 실행 상세 명세
+UI-EVAL-MATRIX,docs/design/ui/screens/LFM.EVAL.MATRIX.md,화면 명세,1.0,474d3d9,PASS,혼동행렬 시각화 상세 명세
+UI-REL-BUILD,docs/design/ui/screens/LFM.REL.BUILD.md,화면 명세,1.0,474d3d9,PASS,릴리스 빌드 상세 명세
+UI-CFG-OPS,docs/design/ui/screens/LFM.CFG.OPS.md,화면 명세,1.0,474d3d9,PASS,운영 설정 상세 명세
+TRACE,docs/design/traceability.csv,추적표,1.0,474d3d9,PASS,P1~P8 → F-ID → TC-ID
+MANIFEST,docs/design/manifest.csv,산출물 목록,1.0,474d3d9,PASS,본 파일
+PENDING-PPTX,docs/design/architecture/아키텍처정의서.pptx,PPTX,—,—,BLOCKED,Markdown→PPTX 변환 도구 필요
+PENDING-DETAIL-PPTX,docs/design/detail/상세설계서.pptx,PPTX,—,—,BLOCKED,Markdown→PPTX 변환 도구 필요
+PENDING-PROTO,docs/design/ui/prototype/,HTML 프로토타입,—,—,BLOCKED,Phase 2에서 실제 React 구현으로 대체 예정
+PENDING-SCREENS-DETAIL,docs/design/ui/screens/LFM.*.md,화면 명세 (나머지 33개),—,—,READY,Phase 2 착수 전 작성 필요
