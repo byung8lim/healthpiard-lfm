@@ -14,6 +14,21 @@
 
 - [2026-12-13 KST] [Phase 1 / 설계회고] AGENTS.md v5.0 + 두 설계 가이드 기반 Phase 1 착수 | 담당: Claude | 상태: 진행 중
 - [2026-12-13 KST] [Phase 1 / 설계회고] 코드베이스 현황 조사 완료 (DB 32테이블·API 라우트·Admin 프론트·feeder 구조) | 담당: Claude | 상태: 완료
+
+---
+
+## 현행 사이클
+
+### [Phase 1 / Cycle 1] 아키텍처정의서 초안 작성
+
+- [2026-12-13 KST] [Phase 1 / Cycle 1] 착수 선언 | 담당: Claude (오케스트레이터) | 상태: 시작
+  - 준거 지침: AGENTS.md v8.1, ARCHITECTURE_DESIGN_GUIDE.md v4.0, DIAGRAM_STYLE_GUIDE.md v1.1
+  - Codex 작업 프롬프트 생성: `prompts/phase1_arch_write_codex.md`
+  - Codex 작업 범위:
+    - `docs/design/architecture/아키텍처정의서.md` 12장 완성 (소스 기반)
+    - `docs/design/diagrams/` D-01~D-09 draw.io XML + PNG
+    - `docs/design/architecture/01_초안_codex.md` 체크리스트
+  - 다음 단계: Codex 초안 완료 → Claude 검토 → `02_검토_claude.md`
 - [2026-12-13 KST] [Phase 1 / 설계서 작성] 아키텍처정의서 작성 완료 | 담당: Claude | 산출물: docs/design/architecture/아키텍처정의서.md
 - [2026-12-13 KST] [Phase 1 / 설계서 작성] 상세설계서 작성 완료 | 담당: Claude | 산출물: docs/design/detail/상세설계서.md
 - [2026-12-13 KST] [Phase 1 / 설계서 작성] 어드민 화면설계 작성 완료 | 담당: Claude | 산출물: docs/design/ui/IA.md, screens.csv, screens/LFM.TRAIN.EXEC.md, LFM.EVAL.MATRIX.md, LFM.REL.BUILD.md, LFM.CFG.OPS.md
