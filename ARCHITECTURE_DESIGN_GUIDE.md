@@ -31,16 +31,16 @@
 | 장 | 제목 | 최소 내용 | 필수 도식/표 |
 |---|---|---|---|
 | 1 | 개요 | 목적, 범위, 이해관계자, P1~P8 매핑, 품질 목표, 제약 | P1~P8 매핑 표 |
-| 2 | 현행 및 개선 | AS-IS 구성 (실제 v3 코드 기반), 문제·근거, TO-BE 구성, 변경점 비교 | AS-IS / TO-BE 구성도 (draw.io) |
+| 2 | 현행 및 개선 | AS-IS 구성 (실제 v3 코드 기반), 문제·근거, TO-BE 구성, 변경점 비교 | AS-IS / TO-BE 구성도 (draw.io, D-02) |
 | 3 | 업무 아키텍처 | 사용자별 기능 목록, 전체 업무 흐름, 기능→P-ID 매핑 | 업무 흐름도 (draw.io) |
-| 4 | 시스템 아키텍처 | 컴포넌트 전체 구성, 외부 연계, 책임 경계, 신뢰 경계 | 시스템 컨텍스트 다이어그램 (draw.io) |
+| 4 | 시스템 아키텍처 | 네트워크/시스템/SW 계층 구성, 외부 연계, 책임 경계, 신뢰 경계 | **네트워크 구성도(D-08), 시스템 구성도(D-01), SW 컴포넌트 뷰(D-09)** (draw.io 각각) |
 | 5 | 애플리케이션 | 모듈별 역할, 의존성, 통신 방식, FastAPI 라우터 목록 | 컴포넌트 구성도 (draw.io), 모듈 목록 표 |
 | 6 | 인프라 | 배포 구성, 환경별 배치, 포트, 볼륨, 프로세스 시작 순서 | 배포 구성도 (draw.io) |
-| 7 | 데이터 | 데이터 흐름, 논리 ERD, 저장소 구분, 생명주기 | ERD (draw.io), 엔티티 목록 표 |
+| 7 | 데이터 | 데이터 흐름, 논리 ERD, 저장소 구분, 생명주기 | ERD (draw.io, D-04), 엔티티 목록 표 |
 | 8 | 인터페이스 | 내/외부 인터페이스 전체 목록, 동기/비동기, 프로토콜 | 인터페이스 목록 표 (IF-ID별) |
 | 9 | 보안 | 인증/인가, 역할별 권한, 비밀정보 관리, 감사 로그 | 권한 매트릭스 표 |
 | 10 | 품질 및 장애 | 성능 목표, 병목 지점, 장애 유형별 복구 방안 | 장애 대응 흐름 표 |
-| 11 | 개발 및 운영 | 빌드·배포 절차, 설정 관리, 마이그레이션, 롤백 | 파이프라인 흐름도 (draw.io) |
+| 11 | 개발 및 운영 | 빌드·배포 절차, 설정 관리, 마이그레이션, 롤백 | 파이프라인 흐름도 (draw.io, D-03) |
 | 12 | 설계 결정 및 추적 | 주요 기술 결정 근거, 대안 비교, P1~P8 → 컴포넌트 추적표 | 요구사항 추적표 |
 
 ### 2.2 컴포넌트 목록 필수 필드
@@ -149,35 +149,108 @@
 
 ### 4.1 필수 도식 목록
 
-| D-ID | 도식명 | 유형 | 파일 |
-|---|---|---|---|
-| D-01 | 시스템 전체 구성도 | 컴포넌트 다이어그램 | `docs/design/diagrams/system_architecture.drawio` |
-| D-02 | AS-IS / TO-BE 비교 | 구성도 | `docs/design/diagrams/as_is_to_be.drawio` |
-| D-03 | 파이프라인 흐름 | 플로우차트 | `docs/design/diagrams/pipeline_flow.drawio` |
-| D-04 | 논리 ERD | ERD | `docs/design/diagrams/erd.drawio` |
-| D-05 | 학습 실행 시퀀스 | 시퀀스 다이어그램 | `docs/design/diagrams/training_sequence.drawio` |
-| D-06 | Bleed-Class 탐지 흐름 | 플로우차트 | `docs/design/diagrams/bleed_detection.drawio` |
-| D-07 | 릴리스 파이프라인 | 상태 다이어그램 | `docs/design/diagrams/release_pipeline.drawio` |
+| D-ID | 도식명 | 유형 | 파일 | 필수 장 |
+|---|---|---|---|---|
+| **D-01** | **시스템 구성도** (Zone 기반) | 시스템 구성도 | `docs/design/diagrams/system_architecture.drawio` | 4장 |
+| **D-02** | AS-IS / TO-BE 비교 | 구성도 | `docs/design/diagrams/as_is_to_be.drawio` | 2장 |
+| D-03 | 파이프라인 흐름 | 플로우차트 | `docs/design/diagrams/pipeline_flow.drawio` | 11장 |
+| D-04 | 논리 ERD | ERD | `docs/design/diagrams/erd.drawio` | 7장 |
+| D-05 | 학습 실행 시퀀스 | 시퀀스 다이어그램 | `docs/design/diagrams/training_sequence.drawio` | 5장 |
+| D-06 | Bleed-Class 탐지 흐름 | 플로우차트 | `docs/design/diagrams/bleed_detection.drawio` | 5장 |
+| D-07 | 릴리스 파이프라인 | 상태 다이어그램 | `docs/design/diagrams/release_pipeline.drawio` | 5장 |
+| **D-08** | **네트워크 구성도** | 네트워크 다이어그램 | `docs/design/diagrams/network_architecture.drawio` | 4장 |
+| **D-09** | **SW 컴포넌트 뷰** | 컴포넌트 계층 다이어그램 | `docs/design/diagrams/sw_component_view.drawio` | 4장 |
+
+> D-01, D-08, D-09는 4장 "시스템 아키텍처"의 핵심 3종 도식이다. 셋 중 하나라도 없으면 4장 FAIL.
 
 ### 4.2 각 도식 필수 요소
 
-**컴포넌트 다이어그램**
-- 모든 노드에 CMP-ID, 명칭, 기술/버전 표기
-- 연결선에 프로토콜, 방향 화살표, IF-ID 표기
-- 신뢰 경계(점선 박스)로 영역 구분
+#### D-01 시스템 구성도 (Zone 기반)
+출처 형식: `reference/KB은행_API중심연계기반시스템인프라구축제안서_최종본.pptx` 슬라이드 참조.
 
-**ERD**
+```
+필수 Zone 구분:
+  - 클라이언트 영역: Flutter 앱, React Admin
+  - LFM 서버 영역: FastAPI 서비스 모듈 전체
+  - 데이터 계층: MySQL 8.4, Object Storage
+  - (선택) 개발/스테이징 환경 별도 구역
+
+각 Zone:
+  - 배경색 + 경계선 + 레이블 필수
+  - Zone 내 컴포넌트 박스에 서비스명 + 소스 경로 표기
+  - 연결선에 프로토콜 레이블 (REST, SQLAlchemy ORM 등)
+  - 주요 흐름에 ①②③ 번호 콜아웃 → 하단 설명 연결
+```
+
+**검증**: PNG 내보내기 > 50KB. Zone 3개 이상 구분 확인.
+
+#### D-08 네트워크 구성도
+물리/논리 네트워크 토폴로지를 표현한다.
+
+```
+필수 포함 항목:
+  - 네트워크 Zone: 외부망, DMZ, 내부망, DB망 (최소 3 Zone)
+  - 각 Zone 경계에 방화벽/보안 장비 명시
+  - 주요 포트 번호 (예: :8080, :3306, :443)
+  - 로드밸런서 / 리버스 프록시 위치
+  - 서버/컨테이너 IP 대역 또는 호스트명
+  - 외부 연계 시스템 (Flutter 앱 → 서버 방향)
+
+표기 규칙:
+  - 서버/장비: 직사각형 (실선 테두리)
+  - 방화벽: 방화벽 아이콘 또는 FW 레이블 박스
+  - 네트워크 세그먼트: 배경색 Zone 박스
+  - 화살표: 단방향 (트래픽 방향), 포트 번호 레이블
+```
+
+**검증**: PNG 내보내기 > 30KB. 포트 번호 최소 3개 표기 확인.
+
+#### D-09 SW 컴포넌트 뷰 (계층형)
+출처 형식: `reference/아키텍처_시스템구성도.pptx` 슬라이드 1 참조.
+
+```
+필수 계층 (위→아래 또는 좌→우):
+  Layer 1 — 클라이언트:    Flutter 앱, React Admin UI
+  Layer 2 — API Gateway:   미들웨어 (Auth·CORS·RateLimit)
+  Layer 3 — 비즈니스 서비스: 각 서비스 모듈 (도메인별 그룹화)
+  Layer 4 — 데이터 접근:   SQLAlchemy ORM, Object Storage Client
+  Layer 5 — 인프라:        MySQL 8.4, Object Storage
+
+Cross-Cutting Concern (횡단 관심사) — 모든 계층에 걸쳐 별도 블록 표기:
+  - 인증 / 인가 (JWT, Role-based)
+  - 감사 로그 (Audit)
+  - 모니터링 / 로깅
+  - Dynamic Configuration (P2)
+  - 오류 처리
+
+표기 규칙:
+  - 각 계층은 가로 밴드 또는 구역으로 구분
+  - 서비스 모듈은 도메인별 그룹박스 내 나열
+  - P-ID 연관이 있는 모듈에 P-ID 태그 표기 (예: [P4])
+  - Cross-Cutting은 세로 밴드로 오른쪽 또는 왼쪽에 별도 배치
+```
+
+**검증**: PNG 내보내기 > 50KB. 계층 5개 이상, Cross-Cutting 블록 존재 확인.
+
+---
+
+#### D-02 AS-IS / TO-BE 비교
+- AS-IS는 `reference/healthpiard-lfm.v3/` 실제 구조 기반
+- TO-BE는 v4 아키텍처 기반
+- 같은 기준(동일 Zone/계층 구조)으로 나란히 배치하여 변경 전/후 비교 가능하게 작성
+
+#### ERD (D-04)
 - 테이블명, PK(굵게), FK(이탤릭), 주요 컬럼
 - 카디널리티(1:1, 1:N, N:M) 표기
 - 필수 관계선에 NOT NULL 표시
 
-**시퀀스 다이어그램**
+#### 시퀀스 다이어그램 (D-05)
 - 참여자(생명선) 명시
 - 호출 번호 ①②③...
 - 정상 경로 + 실패 분기(alt/opt 블록)
 - 비동기 호출 구분
 
-**플로우차트**
+#### 플로우차트 (D-03, D-06)
 - 시작/종료 명시
 - 판단 분기에 조건 텍스트
 - 예외 경로 반드시 포함
@@ -246,8 +319,12 @@ def verify_pdf(pdf_path, required_sections):
 
 ### 아키텍처 정의서
 
-- [ ] draw.io 원본 D-01~D-07 전부 존재하고 열림
-- [ ] draw.io → PNG 내보내기 성공 (각 파일 > 10KB)
+- [ ] draw.io 원본 D-01~D-09 전부 존재하고 열림
+- [ ] **D-01 시스템 구성도** — Zone 3개 이상, 번호 콜아웃 존재, PNG > 50KB
+- [ ] **D-08 네트워크 구성도** — Zone 3개 이상, 포트 번호 최소 3개, PNG > 30KB
+- [ ] **D-09 SW 컴포넌트 뷰** — 계층 5개 이상, Cross-Cutting 블록 존재, PNG > 50KB
+- [ ] D-02~D-07 draw.io → PNG 내보내기 성공 (각 파일 > 10KB)
+- [ ] 4장에 D-01·D-08·D-09 PNG 3개 모두 삽입됨
 - [ ] PDF 30페이지 이상
 - [ ] pdfplumber로 12개 장 제목 추출 성공
 - [ ] 한글 깨짐 문자 없음
@@ -270,11 +347,24 @@ def verify_pdf(pdf_path, required_sections):
 
 ## 7. FAIL 조건 — 아래 중 하나라도 해당하면 즉시 FAIL
 
+**도식 관련**
 - draw.io 원본 없이 Mermaid·ASCII·이미지로만 구성도 제공
+- D-01 시스템 구성도에 Zone 구분 없음 (플랫한 컴포넌트 나열)
+- D-08 네트워크 구성도 없음 — 아키텍처정의서에 네트워크 구성 미기술
+- D-09 SW 컴포넌트 뷰 없음 — 계층형 소프트웨어 구조 미기술
+- 4장에 D-01·D-08·D-09 중 하나라도 누락
+- draw.io PNG 파일이 10KB 이하 (빈 도식)
+- 번호 콜아웃 없이 복잡한 도식만 배치
+
+**문서 내용 관련**
 - 한 개 이상의 장이 제목만 존재하고 내용 없음
 - 표의 헤더만 존재하고 데이터 행 없음
 - F-ID 하나라도 입력/출력/예외/수용기준 중 하나 누락
+
+**PDF 관련**
 - PDF에서 한글 깨짐 감지
 - PDF 최소 페이지 미달
+
+**검증 관련**
 - P1~P8 중 추적표에 매핑되지 않은 항목 존재
 - 독립 검토 없이 완료 선언
