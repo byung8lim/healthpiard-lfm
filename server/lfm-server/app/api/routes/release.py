@@ -18,25 +18,6 @@ class ApprovalRequest(BaseModel):
     decision: str; reason: str; exception_scope: dict | None = None
 
 
-class BleedExclusionRequest(BaseModel):
-    reason: str
-
-
-@router.post("/bleed/{candidate_id}/exclude", status_code=201)
-def exclude_bleed(candidate_id: str, body: BleedExclusionRequest, request: Request, actor: str = Depends(principal)):
-    services = request.app.state.services
-    require_capability(actor, "release.approve", services, {"candidate_id": candidate_id})
-    if (engine := services.get("engine")) is None:
-        raise HTTPException(503, "release database unavailable")
-    try:
-        with transaction(engine) as session:
-            return {"approval_event_id": service.approve_bleed_exclusion(session, candidate_id, actor, body.reason)}
-    except ValueError as exc:
-        raise HTTPException(400, str(exc)) from exc
-    except OperationalError as exc:
-        raise HTTPException(503, "release database unavailable") from exc
-
-
 class ActivationRequest(BaseModel): approval_event_id: str
 
 
@@ -44,6 +25,7 @@ class BleedExclusionRequest(BaseModel):
     reason: str
 
 
+@router.post("/bleed/{candidate_id}/exclude", status_code=201)
 @router.post("/bleed-candidates/{candidate_id}/exclude")
 def exclude_bleed(candidate_id: str, body: BleedExclusionRequest, request: Request,
                   actor: str = Depends(principal)):
@@ -51,11 +33,9 @@ def exclude_bleed(candidate_id: str, body: BleedExclusionRequest, request: Reque
     require_capability(actor, "release.approve", services, {"candidate_id": candidate_id})
     if (engine := services.get("engine")) is None:
         raise HTTPException(503, "release database unavailable")
-    if not body.reason.strip():
-        raise HTTPException(400, "an exclusion reason is required")
     try:
         with transaction(engine) as session:
-            event_id = service.approve_bleed_exclusion(session, candidate_id, actor, body.reason.strip())
+            event_id = service.approve_bleed_exclusion(session, candidate_id, actor, body.reason)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     except OperationalError as exc:
@@ -73,7 +53,7 @@ def build(body: BuildRequest, request: Request, actor: str = Depends(principal))
     try:
         with transaction(engine) as session:
             if body.trigger_reason == "bleed_exclusion":
-                run_id = service.queue_exclusion_rebuild(session, body.training_run_id, actor)
+                run_id = service.queue_exclusion_rebuild(session, body.training_run_id, body.golden_version_id, actor)
                 return JSONResponse({"run_id": run_id, "status": "queued"}, status_code=202)
             return service.build_from_evaluation(session, body.training_run_id, body.golden_version_id)
     except (service.ReleaseConflict, IntegrityError) as exc:
@@ -81,11 +61,27 @@ def build(body: BuildRequest, request: Request, actor: str = Depends(principal))
     except ValueError as exc: raise HTTPException(400, str(exc)) from exc
     except OperationalError as exc:
         raise HTTPException(503, "release database unavailable") from exc
-@router.post("/{release_id}/approvals")
+@router.post("/{release_id}/approvals", status_code=201)
 def approve(release_id: str, body: ApprovalRequest, request: Request, actor: str = Depends(principal)):
-    try: return {"approval_event_id": service.approve(request.app.state.services["session"], release_id, body.decision, actor, body.reason, body.exception_scope)}
+    services = request.app.state.services
+    require_capability(actor, "release.approve", services, {"release_id": release_id})
+    if (engine := services.get("engine")) is None:
+        raise HTTPException(503, "release database unavailable")
+    try:
+        with transaction(engine) as session:
+            return {"approval_event_id": service.approve(session, release_id, body.decision, actor, body.reason, body.exception_scope)}
     except ValueError as exc: raise HTTPException(400, str(exc)) from exc
+    except OperationalError as exc: raise HTTPException(503, "release database unavailable") from exc
+
 @router.post("/{release_id}/activate")
 def activate(release_id: str, body: ActivationRequest, request: Request, actor: str = Depends(principal)):
-    try: service.activate(request.app.state.services["session"], release_id, body.approval_event_id); return {"status": "active"}
+    services = request.app.state.services
+    require_capability(actor, "release.approve", services, {"release_id": release_id})
+    if (engine := services.get("engine")) is None:
+        raise HTTPException(503, "release database unavailable")
+    try:
+        with transaction(engine) as session:
+            service.activate(session, release_id, body.approval_event_id)
+            return {"status": "active"}
     except ValueError as exc: raise HTTPException(400, str(exc)) from exc
+    except OperationalError as exc: raise HTTPException(503, "release database unavailable") from exc
