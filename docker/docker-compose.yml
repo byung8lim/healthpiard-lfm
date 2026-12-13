@@ -23,6 +23,7 @@ services:
       LFM_STORAGE_ROOT: /tmp/lfm-storage
     volumes:
       - ../server/lfm-server/db/migration:/migrations:ro
+      - lfm-storage:/tmp/lfm-storage
     depends_on:
       mysql: { condition: service_healthy }
     ports: ["8000:8000"]
@@ -44,3 +45,4 @@ services:
     depends_on: [lfm-server]
 volumes:
   mysql-data:
+  lfm-storage:

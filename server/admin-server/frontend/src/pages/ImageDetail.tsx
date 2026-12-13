@@ -17,9 +17,9 @@ export default function ImageDetail() {
     imagesApi.get(id)
       .then((d: any) => {
         setData(d);
-        return imagesApi.getFileBlobUrl(id);
+        return imagesApi.getFileBlobUrl(id).catch(() => null);
       })
-      .then((url) => setBlobUrl(url))
+      .then((url) => { if (url) setBlobUrl(url); })
       .catch((e: Error) => setErr(e.message))
       .finally(() => setLoading(false));
     return () => { if (blobUrl) URL.revokeObjectURL(blobUrl); };
