@@ -50,6 +50,14 @@
   - C3~C8 충족 / C1·C2 실 TFLite 수치는 Phase 4 운영 환경에서 최종 검증
   - GoldenManifestReader + InferenceAdapter 구현 완료
   - **Phase 4 (운영 검증 + 최종 인수) 착수 승인**
+- [2026-12-13 KST] [Phase 4 / E2E] E2E 통합 테스트 8/8 PASS 달성 | 담당: Claude | 상태: 완료
+  - STEP 1: GET /health → ok
+  - STEP 2: DB 클래스 삽입 직접 확인
+  - STEP 3: 이미지 10장 import (duplicates=0)
+  - STEP 4~5: Dynamic Config C3 검증 (min_class_accuracy=0.75 즉시 반영)
+  - STEP 6: POST /api/v1/training → run_id queued (C8 파이프라인 흐름 확인)
+  - STEP 7: GET /api/v1/config/release + POST /api/v1/releases/build 서버 응답 확인
+  - 커밋: ca330df (docker-compose.yml LFM_STORAGE_ROOT 추가 + migration 멱등성 확보)
 
 
 ### [Phase 1 / Cycle 1] 아키텍처정의서 초안 작성
