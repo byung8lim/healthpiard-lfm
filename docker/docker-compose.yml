@@ -20,10 +20,20 @@ services:
       API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-60}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-*}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.local}
+    volumes:
+      - ../server/lfm-server/db/migration:/migrations:ro
     depends_on:
       mysql: { condition: service_healthy }
     ports: ["8000:8000"]
-    command: ["sh", "-c", "for f in /migrations/V*.sql; do mysql -h mysql -uroot -p$$MYSQL_ROOT_PASSWORD lfm < $$f; done; python -m scripts.bootstrap_all && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    command: >
+      sh -c "
+      PW=$${MYSQL_ROOT_PASSWORD:-local-root-password};
+      for f in /migrations/V*.sql; do
+        mysql --skip-ssl -h mysql -uroot -p\"$$PW\" lfm < $$f;
+      done &&
+      python -m scripts.bootstrap_all &&
+      uvicorn app.main:app --host 0.0.0.0 --port 8000
+      "
   admin-frontend:
     image: node:22-alpine
     working_dir: /app

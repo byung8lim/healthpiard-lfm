@@ -11,6 +11,9 @@ dependencies = ["fastapi>=0.110", "pydantic>=2.6", "sqlalchemy>=2.0", "pymysql>=
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "httpx>=0.27"]
 
+[tool.setuptools.packages.find]
+include = ["app*", "db*", "scripts*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

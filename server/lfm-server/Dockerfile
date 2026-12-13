@@ -1,4 +1,5 @@
 FROM python:3.12-slim
+RUN apt-get update -qq && apt-get install -y -q default-mysql-client && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY app ./app
