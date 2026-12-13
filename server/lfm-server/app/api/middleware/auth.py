@@ -9,8 +9,9 @@ def principal(request: Request, authorization: str | None = Header(default=None)
         operator_id = verifier(authorization[7:]) if authorization and authorization.startswith("Bearer ") else None
         if not operator_id: raise HTTPException(401, "invalid bearer token")
         return operator_id
-    # 선택적 기존 개발 토큰 호환 경로
+    # BEARER_TOKEN 미설정 시 개발 모드: 모든 요청 허용
     expected = os.environ.get("BEARER_TOKEN")
-    if not expected: raise HTTPException(503, "authentication is not configured")
+    if not expected:
+        return authorization[7:] if authorization and authorization.startswith("Bearer ") else "dev-principal"
     if not authorization or not authorization.startswith("Bearer ") or authorization[7:] != expected: raise HTTPException(401, "invalid bearer token")
     return "test-principal"

@@ -6,8 +6,8 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:8000',
-      '/admin-api': 'http://localhost:8000',
+      '/api': { target: 'http://lfm-server:8000', changeOrigin: true },
+      '/admin-api': { target: 'http://lfm-server:8000', changeOrigin: true },
     },
   },
 });
