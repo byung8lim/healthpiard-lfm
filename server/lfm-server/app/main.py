@@ -44,9 +44,11 @@ app.state.services = {}
 app.add_middleware(RateLimitMiddleware)
 configure_cors(app)
 
-from app.api.routes import health, applicability, field_feedback, isolation, cycle, golden, training, release, impact, images, config
-for route_module in (health, applicability, field_feedback, isolation, cycle, golden, training, release, impact, images):
+from app.api.routes import health, applicability, field_feedback, isolation, cycle, golden, training, release, impact, images, config, classes, operators, snapshots, evaluations, dashboard
+for route_module in (health, applicability, field_feedback, isolation, cycle, golden, training, release, impact, images, classes, snapshots, evaluations, dashboard):
     app.include_router(route_module.router)
 app.include_router(training.public_router)
 app.include_router(release.public_router)
 app.include_router(config.router)
+app.include_router(operators.router)
+app.include_router(operators.roles_router)
