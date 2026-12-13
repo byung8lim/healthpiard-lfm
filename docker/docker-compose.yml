@@ -20,6 +20,7 @@ services:
       API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-60}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-*}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.local}
+      LFM_STORAGE_ROOT: /tmp/lfm-storage
     volumes:
       - ../server/lfm-server/db/migration:/migrations:ro
     depends_on:
@@ -29,7 +30,7 @@ services:
       sh -c "
       PW=$${MYSQL_ROOT_PASSWORD:-local-root-password};
       for f in /migrations/V*.sql; do
-        mysql --skip-ssl -h mysql -uroot -p\"$$PW\" lfm < $$f;
+        mysql --skip-ssl -h mysql -uroot -p\"$$PW\" lfm < $$f 2>/dev/null || true;
       done &&
       python -m scripts.bootstrap_all &&
       uvicorn app.main:app --host 0.0.0.0 --port 8000
