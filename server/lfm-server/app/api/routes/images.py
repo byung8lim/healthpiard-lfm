@@ -13,8 +13,77 @@ from app.api.middleware.auth import principal
 from app.api.middleware.capability import require_capability
 from app.db.transactions import transaction
 from app.pipeline.loading import LoadingService
+from sqlalchemy import text
 
 router = APIRouter(prefix="/api/v1/images")
+
+
+def _engine(r):
+    e = r.app.state.services.get("engine")
+    if not e:
+        raise HTTPException(503, "database unavailable")
+    return e
+
+
+@router.get("")
+def list_images(request: Request, class_version_id: str = "", cursor: str = "", limit: int = 50, actor: str = Depends(principal)):
+    with transaction(_engine(request)) as session:
+        params: dict = {"limit": min(limit, 200)}
+        where = []
+        if class_version_id:
+            where.append("a.class_version_id = :cvid")
+            params["cvid"] = class_version_id
+        if cursor:
+            where.append("i.image_id > :cursor")
+            params["cursor"] = cursor
+        where_sql = ("WHERE " + " AND ".join(where)) if where else ""
+        rows = session.execute(text(
+            "SELECT i.image_id, i.sha256, i.mime_type, i.source_type, i.created_at,"
+            " i.byte_size, a.class_version_id, a.label_source"
+            " FROM image_object i"
+            " LEFT JOIN class_assignment a ON a.image_id = i.image_id AND a.valid_to IS NULL"
+            f" {where_sql}"
+            " ORDER BY i.image_id LIMIT :limit"
+        ), params).mappings().all()
+        items = [dict(r) for r in rows]
+        return {"items": items, "next_cursor": items[-1]["image_id"] if len(items) == params["limit"] else None}
+
+
+@router.get("/quality")
+def list_quality(request: Request, class_version_id: str = "", actor: str = Depends(principal)):
+    with transaction(_engine(request)) as session:
+        params: dict = {}
+        where = "WHERE 1=1"
+        if class_version_id:
+            where += " AND iq.image_id IN (SELECT image_id FROM class_assignment WHERE class_version_id = :cvid AND valid_to IS NULL)"
+            params["cvid"] = class_version_id
+        rows = session.execute(text(
+            "SELECT iq.quality_id, iq.image_id, iq.policy_version,"
+            " iq.decision, iq.reason_codes, iq.created_at"
+            " FROM image_quality iq"
+            f" {where}"
+            " ORDER BY iq.created_at DESC LIMIT 200"
+        ), params).mappings().all()
+        items = []
+        for r in rows:
+            d = dict(r)
+            import json
+            if isinstance(d.get("reason_codes"), str):
+                d["reason_codes"] = json.loads(d["reason_codes"])
+            items.append(d)
+        return {"items": items}
+
+
+@router.get("/{image_id}")
+def get_image(image_id: str, request: Request, actor: str = Depends(principal)):
+    with transaction(_engine(request)) as session:
+        row = session.execute(text(
+            "SELECT image_id, sha256, mime_type, source_type, byte_size, object_key, created_at"
+            " FROM image_object WHERE image_id = :iid"
+        ), {"iid": image_id}).mappings().first()
+        if not row:
+            raise HTTPException(404, "image not found")
+        return dict(row)
 MAX_FILES = 500
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 FORMATS = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}

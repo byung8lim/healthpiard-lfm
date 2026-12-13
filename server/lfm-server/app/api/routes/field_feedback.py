@@ -1,6 +1,7 @@
 """현장 피드백 맹검 API; Phase 2 §2.6/§9.2, 쟁점-02, P1/P6."""
 from fastapi import APIRouter, HTTPException, Request, Depends
 from pydantic import BaseModel
+from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 from app.api.middleware.auth import principal
 from app.api.middleware.capability import require_capability
@@ -8,6 +9,31 @@ from app.db.transactions import transaction
 from app.field_feedback import service
 from app.field_feedback.feedback_loop import FeedbackLoopService
 router = APIRouter(prefix="/admin-api/field-feedback")
+
+
+def _engine(r):
+    e = r.app.state.services.get("engine")
+    if not e:
+        raise HTTPException(503, "database unavailable")
+    return e
+
+
+@router.get("")
+def list_field_feedback(request: Request, retention_state: str = "", actor: str = Depends(principal)):
+    with transaction(_engine(request)) as session:
+        params: dict = {}
+        where = "WHERE 1=1"
+        if retention_state:
+            where += " AND ffe.retention_state = :rs"
+            params["rs"] = retention_state
+        rows = session.execute(text(
+            "SELECT ffe.event_id, ffe.release_id, ffe.predicted_class_version_id,"
+            " ffe.retention_state, ffe.input_sha256, ffe.golden_item_id"
+            " FROM field_feedback_event ffe"
+            f" {where}"
+            " ORDER BY ffe.event_id DESC LIMIT 200"
+        ), params).mappings().all()
+        return {"items": [dict(r) for r in rows]}
 
 
 def verification_request(request, actor, event_id, capability, operation):

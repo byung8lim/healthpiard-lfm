@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException, Request, Depends
 from fastapi.responses import JSONResponse
 from typing import Literal
 from pydantic import BaseModel
+from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, OperationalError
 from app.api.middleware.auth import principal
 from app.api.middleware.capability import require_capability
@@ -10,6 +11,37 @@ from app.db.transactions import transaction
 from app.release import service
 router = APIRouter(prefix="/admin-api/releases")
 public_router = APIRouter(prefix="/api/v1/releases")
+
+
+def _engine(r):
+    e = r.app.state.services.get("engine")
+    if not e:
+        raise HTTPException(503, "database unavailable")
+    return e
+
+
+@router.get("")
+def list_releases(request: Request, actor: str = Depends(principal)):
+    with transaction(_engine(request)) as session:
+        rows = session.execute(text(
+            "SELECT release_id, training_run_id, golden_version_id, artifact_hash,"
+            " status, created_at, activated_at, deprecated_at"
+            " FROM model_release ORDER BY created_at DESC LIMIT 100"
+        )).mappings().all()
+        return {"items": [dict(r) for r in rows]}
+
+
+@router.get("/{release_id}")
+def get_release(release_id: str, request: Request, actor: str = Depends(principal)):
+    with transaction(_engine(request)) as session:
+        row = session.execute(text(
+            "SELECT release_id, training_run_id, golden_version_id, artifact_hash,"
+            " status, created_at, activated_at, deprecated_at, revoked_at"
+            " FROM model_release WHERE release_id = :rid"
+        ), {"rid": release_id}).mappings().first()
+        if not row:
+            raise HTTPException(404, "release not found")
+        return dict(row)
 class BuildRequest(BaseModel):
     training_run_id: str
     golden_version_id: str
