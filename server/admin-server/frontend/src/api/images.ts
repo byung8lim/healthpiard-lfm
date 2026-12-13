@@ -16,4 +16,13 @@ export const imagesApi = {
     return r.json();
   },
   qualityList: (p?: Record<string,string>) => api('/api/v1/images/quality' + (p ? '?'+new URLSearchParams(p) : '')),
+  getFileBlobUrl: async (id: string): Promise<string> => {
+    const headers = new Headers();
+    const token = session.getToken();
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    const r = await fetch(`${base}/api/v1/images/${id}/file`, { headers });
+    if (!r.ok) throw new Error(`이미지 로드 실패 (${r.status})`);
+    const blob = await r.blob();
+    return URL.createObjectURL(blob);
+  },
 };

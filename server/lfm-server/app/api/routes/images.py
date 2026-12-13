@@ -9,6 +9,7 @@ from PIL import Image
 from pydantic import UUID4
 from sqlalchemy.exc import IntegrityError, OperationalError
 
+from fastapi.responses import Response
 from app.api.middleware.auth import principal
 from app.api.middleware.capability import require_capability
 from app.db.transactions import transaction
@@ -84,6 +85,25 @@ def get_image(image_id: str, request: Request, actor: str = Depends(principal)):
         if not row:
             raise HTTPException(404, "image not found")
         return dict(row)
+
+
+@router.get("/{image_id}/file")
+def get_image_file(image_id: str, request: Request, actor: str = Depends(principal)):
+    with transaction(_engine(request)) as session:
+        row = session.execute(text(
+            "SELECT object_key, mime_type FROM image_object WHERE image_id = :iid"
+        ), {"iid": image_id}).mappings().first()
+    if not row:
+        raise HTTPException(404, "image not found")
+    storage = request.app.state.services.get("storage")
+    if not storage:
+        raise HTTPException(503, "storage unavailable")
+    try:
+        data = storage.get(row["object_key"])
+    except FileNotFoundError:
+        raise HTTPException(404, "image file not found in storage")
+    return Response(content=data, media_type=row["mime_type"],
+                    headers={"Cache-Control": "max-age=86400"})
 MAX_FILES = 500
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 FORMATS = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
