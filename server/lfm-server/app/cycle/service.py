@@ -5,6 +5,15 @@ from uuid import uuid4
 from sqlalchemy import text
 from .repository import CycleRepository, ConflictError
 from .state_machine import validate_transition
+from app.training.service import create_run
+
+
+def completion_reason(quality, target, iteration, limit):
+    if quality >= target:
+        return "quality_reached"
+    if iteration >= limit:
+        return "max_iterations"
+    return None
 
 
 class CycleService:
@@ -48,3 +57,57 @@ class CycleService:
         """활성 또는 일시정지 cycle을 취소한다."""
         if reason != "operator_aborted": raise ValueError("abort reason은 operator_aborted여야 합니다")
         return self._change(cycle_id, actor_id, expected_state_version, "cancelled", reason, cancellation_reason=reason)
+
+    def advance(self, cycle_id: str, snapshot_id: str, config_id: str, golden_id: str, actor_id: str):
+        """Queue one iteration, or close the cycle from persisted Golden comparison evidence."""
+        cycle = self.session.execute(text("""
+            SELECT state, active_phase, state_version, target_classes, quality_target, max_iterations
+            FROM auto_pretrain_cycle WHERE cycle_id=:id FOR UPDATE
+        """), {"id": cycle_id}).mappings().first()
+        if cycle is None:
+            raise LookupError(cycle_id)
+        if cycle["state"] != "active" or cycle["active_phase"] != "running_training":
+            return None
+        previous = self.session.execute(text("""
+            SELECT run_id, iteration_no, status FROM training_run WHERE cycle_id=:id
+            ORDER BY iteration_no DESC LIMIT 1 FOR UPDATE
+        """), {"id": cycle_id}).mappings().first()
+        classes = cycle["target_classes"]
+        if isinstance(classes, str):
+            classes = json.loads(classes)
+        iteration = 1
+        if previous:
+            run_id = previous["run_id"]
+            if previous["status"] == "failed":
+                self._change(cycle_id, actor_id, cycle["state_version"], "failed",
+                             "training_error", failure_reason="training_error")
+                return None
+            if previous["status"] not in {"succeeded", "evaluated"}:
+                return run_id
+            metrics = self.session.execute(text("""
+                SELECT result.per_class FROM tflite_evaluation_result result
+                JOIN evaluation_run e ON e.evaluation_id=result.evaluation_id
+                WHERE e.training_run_id=:run AND e.status='succeeded'
+                  AND result.golden_version_id=:golden
+                ORDER BY e.finished_at DESC, e.evaluation_id DESC LIMIT 1
+            """), {"run": run_id, "golden": golden_id}).scalar()
+            if metrics is None:
+                return run_id
+            if isinstance(metrics, str):
+                metrics = json.loads(metrics)
+            if set(metrics) != set(classes):
+                raise ValueError("evaluation classes do not match the cycle targets")
+            iteration = previous["iteration_no"]
+            reason = completion_reason(min(row["f1"] for row in metrics.values()),
+                                       float(cycle["quality_target"]), iteration, cycle["max_iterations"])
+            if reason:
+                self._change(cycle_id, actor_id, cycle["state_version"], "completed",
+                             reason, completion_reason=reason)
+                return None
+            iteration += 1
+        return create_run(
+            self.session, snapshot_id, config_id, "full_pretrain_then_integrate",
+            "auto_pretrain_iteration", None, None, classes, 42, actor_id,
+            f"cycle:{cycle_id}:{iteration}", cycle_id=cycle_id, iteration_no=iteration,
+            parent_run_id=previous["run_id"] if previous else None,
+        )

@@ -21,16 +21,7 @@ def calculate_release_gate_completeness(session:Session,release_id:str,threshold
     """필수 평가 완료와 기기 일치율 Gate를 계산한다. Phase 2 §4.8, P1/P2."""
     rows=session.execute(text("SELECT evaluation_type,status FROM evaluation_run WHERE release_id=:id"),{"id":release_id}).mappings().all()
     required={"golden","tflite_consistency","preprocess_contract","bleed"}; done={r["evaluation_type"] for r in rows if r["status"]=="succeeded"}
-    cells = session.execute(text("""
-        SELECT cell.true_class_version_id, cell.predicted_class_version_id, cell.`count`
-        FROM confusion_matrix_entry AS cell
-        JOIN evaluation_run AS evaluation ON evaluation.evaluation_id=cell.evaluation_id
-        WHERE evaluation.release_id=:id AND evaluation.evaluation_type='device'
-          AND evaluation.status='succeeded' AND cell.scope_type='device'
-    """), {"id": release_id}).mappings().all()
-    total = sum(cell["count"] for cell in cells)
-    matches = sum(cell["count"] for cell in cells
-                  if cell["true_class_version_id"] == cell["predicted_class_version_id"])
-    ratio = matches / total if total else None
+    # Device agreement requires paired reference/device predictions.
+    ratio = None
     failed = not required.issubset(done) or ratio is None or ratio < threshold
     return {"evaluation_completeness_failed":not required.issubset(done),"device_agreement_below_threshold":ratio is None or ratio<threshold,"evaluation_gate_failed":failed,"device_agreement":ratio,"device_agreement_threshold":threshold}

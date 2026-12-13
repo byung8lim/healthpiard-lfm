@@ -6,9 +6,40 @@ from typing import Literal
 from app.api.middleware.auth import principal
 from app.api.middleware.capability import require_capability
 from app.db.transactions import transaction
-from app.training.service import TrainingConflict, create_run, queue_training_request
+from app.training.service import TrainingConflict, cancel_run, create_run, queue_training_request, restart_run
 router = APIRouter(prefix="/admin-api/training-runs")
 public_router = APIRouter(prefix="/api/v1/training")
+
+
+def change_run(request, actor, run_id, capability, operation):
+    services = request.app.state.services
+    require_capability(actor, capability, services, {"run_id": run_id})
+    engine = services.get("engine")
+    if engine is None:
+        raise HTTPException(503, "training database unavailable")
+    try:
+        with transaction(engine) as session:
+            return operation(session, run_id, actor)
+    except LookupError as exc:
+        raise HTTPException(404, "training run unavailable") from exc
+    except TrainingConflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except OperationalError as exc:
+        raise HTTPException(503, "training database unavailable") from exc
+
+
+@public_router.post("/{run_id}/cancel")
+def cancel_training(run_id: UUID4, request: Request, actor: str = Depends(principal)):
+    change_run(request, actor, str(run_id), "training.cancel", cancel_run)
+    return {"run_id": str(run_id), "status": "failed", "failure_code": "cancelled"}
+
+
+@public_router.post("/{run_id}/restart", status_code=201)
+def restart_training(run_id: UUID4, request: Request, actor: str = Depends(principal)):
+    new_run_id = change_run(request, actor, str(run_id), "training.start", restart_run)
+    return {"run_id": new_run_id, "status": "queued"}
 
 
 class QueueTrainingRequest(BaseModel):

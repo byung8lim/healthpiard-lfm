@@ -8,8 +8,9 @@ import numpy as np
 from PIL import Image
 from sqlalchemy import text
 
+from app.config.repository import ConfigRepository
 from .golden_runner import record_golden_predictions
-from .preprocess_contract import validate_contract
+from .preprocess_contract import input_dimensions, verify_contract_match
 from .repository import EvaluationRepository
 from .tflite_validation import infer_float32_models, record_golden_comparison
 
@@ -39,7 +40,8 @@ def run_golden_evaluation(session, storage, evaluation_id, golden_version_id, mo
     if len(class_ids) != len(set(class_ids)) or set(class_ids) != set(targets):
         raise ValueError("the ordered model label map must cover the training targets")
     manifest = session.execute(text("""
-        SELECT o.object_key, i.byte_hash, a.class_version_id, i.label_verification_state
+        SELECT o.object_key, i.byte_hash, a.class_version_id, i.label_verification_state,
+               g.preprocess_contract_hash
         FROM golden_set_item i
         JOIN golden_set_version g ON g.golden_version_id=i.golden_version_id
         JOIN image_object o ON o.image_id=i.image_id
@@ -56,8 +58,13 @@ def run_golden_evaluation(session, storage, evaluation_id, golden_version_id, mo
     spec = job["spec_json"]
     if isinstance(spec, str):
         spec = json.loads(spec)
-    if not validate_contract(spec, job["spec_hash"])["valid"]:
-        raise ValueError("invalid model preprocessing contract")
+    verify_contract_match(spec, job["spec_hash"], manifest[0]["preprocess_contract_hash"])
+
+    release_config = ConfigRepository(session).latest("release")
+    if release_config:
+        session.execute(text("""
+            UPDATE evaluation_run SET config_version_id=:config WHERE evaluation_id=:id
+        """), {"config": release_config.version_id, "id": evaluation_id})
 
     def load_samples():
         for item in samples:
@@ -107,10 +114,7 @@ def run_golden_evaluation(session, storage, evaluation_id, golden_version_id, mo
 
 def preprocess_golden_image(data, spec):
     """Apply the stored RGB resize and normalization contract."""
-    if spec["color_space"] != "RGB" or spec["normalization"] not in ("0-1", "zero_one"):
-        raise ValueError("unsupported Golden preprocessing contract")
-    size = spec["input_size"]
-    width, height = (size, size) if isinstance(size, int) else size
+    width, height = input_dimensions(spec)
     with Image.open(BytesIO(data)) as image:
         resized = image.convert("RGB").resize((width, height), Image.Resampling.BILINEAR)
         return np.asarray(resized, dtype=np.float32) / np.float32(255)

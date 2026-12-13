@@ -2,7 +2,7 @@
 import hashlib,json
 from datetime import datetime,timezone
 from uuid import uuid4
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 from sqlalchemy.orm import Session
 from .repository import SnapshotRepository
 
@@ -14,7 +14,14 @@ def create_snapshot(session:Session,class_ids:list[str],class_version_ids:list[s
     class_hash=_digest(sorted(class_version_ids))
     repo.create({"id":sid,"seed":split_seed,"config":config_version_id,"contract":preprocess_contract_id,"class_hash":class_hash,"actor":created_by,"now":now})
     if not class_version_ids: raise ValueError("클래스 버전이 필요합니다")
-    rows=session.execute(text("SELECT ca.assignment_id,ca.image_id,ca.class_version_id,io.sha256 FROM class_assignment ca JOIN image_object io ON io.image_id=ca.image_id WHERE ca.class_version_id IN :versions AND ca.valid_from<=:now AND (ca.valid_to IS NULL OR :now<ca.valid_to) ORDER BY ca.assignment_id"),{"versions":tuple(class_version_ids),"now":now}).mappings().all()
+    assignments = text("""
+        SELECT ca.assignment_id, ca.image_id, ca.class_version_id, io.sha256
+        FROM class_assignment ca JOIN image_object io ON io.image_id=ca.image_id
+        WHERE ca.class_version_id IN :versions AND ca.valid_from<=:now
+          AND (ca.valid_to IS NULL OR :now<ca.valid_to)
+        ORDER BY ca.assignment_id
+    """).bindparams(bindparam("versions", expanding=True))
+    rows = session.execute(assignments, {"versions": class_version_ids, "now": now}).mappings().all()
     # 분할은 입력 순서와 seed로 재현 가능하게 섞는다.
     ordered=sorted(rows,key=lambda r:hashlib.sha256(f"{split_seed}:{r['assignment_id']}".encode()).hexdigest())
     for idx,row in enumerate(ordered):

@@ -10,7 +10,12 @@ def _strip_exif(data:bytes)->bytes:
     try:
         from PIL import Image
         from PIL.ImageOps import exif_transpose
-        img=exif_transpose(Image.open(io.BytesIO(data))).convert("RGB"); out=io.BytesIO(); img.save(out,format="JPEG",quality=95); return out.getvalue()
+        with Image.open(io.BytesIO(data)) as source:
+            oriented = exif_transpose(source).convert("RGB")
+            clean = Image.frombytes("RGB", oriented.size, oriented.tobytes())
+            out = io.BytesIO()
+            clean.save(out, format="JPEG", quality=95)
+            return out.getvalue()
     except ImportError as exc: raise RuntimeError("이미지 EXIF 제거에는 Pillow가 필요합니다") from exc
 def submit_event(session:Session,release_id:str,device_cert_id:str,installation_token:str,input_sha256:str,predicted_class:str,scores:list[float],self_label:str|None=None,image_bytes:bytes|None=None,object_key:str|None=None,storage=None)->str:
     """현장 이벤트를 저장하고 이미지 제출 시 EXIF 제거본 참조를 기록한다. Phase 2 §2.7/§9.2."""
@@ -27,25 +32,45 @@ def submit_event(session:Session,release_id:str,device_cert_id:str,installation_
     return eid
 def get_for_verification(session:Session,event_id:str,actor_id:str)->dict:
     """allowlist DTO만 반환하고 맹검 접근을 자동 감사한다. Phase 2 §9.2."""
-    repo=FeedbackRepository(session); row=repo.get(event_id)
-    if not row: repo.audit(event_id,actor_id,"for_verification","denied","none","event_not_found"); raise ValueError("이벤트를 찾을 수 없습니다")
+    repo=FeedbackRepository(session); row=repo.get(event_id, lock=True)
+    if not row: repo.audit(None,actor_id,"for_verification","denied","none","event_not_found"); raise ValueError("이벤트를 찾을 수 없습니다")
+    if row["retention_state"] != "held" or not row["verification_image_object_key"]:
+        raise ValueError("a retained verification image is required")
+    if _has_viewed(session, event_id, actor_id, "full"):
+        repo.audit(event_id, actor_id, "for_verification", "denied", "none", "prior_full_view")
+        raise PermissionError("prior full access disqualifies a blind verifier")
     repo.audit(event_id,actor_id,"for_verification","granted","blinded")
     return {"event_id":row["event_id"],"input_image_url":row["verification_image_object_key"],"captured_at_bucket":row["created_at"].date().isoformat(),"batch_id":None}
 def get_full_view(session:Session,event_id:str,actor_id:str,roles:set[str],is_verifier:bool=False)->dict:
     """quality_owner만 전체 열람하고 본인 검증자는 거부한다. Phase 2 §9.2."""
     repo=FeedbackRepository(session)
-    if "quality_owner" not in roles or is_verifier:
+    row=repo.get(event_id, lock=True)
+    if not row: repo.audit(None,actor_id,"full_view","denied","none","event_not_found"); raise ValueError("이벤트를 찾을 수 없습니다")
+    if "quality_owner" not in roles or is_verifier or _has_viewed(session, event_id, actor_id, "blinded"):
         repo.audit(event_id,actor_id,"full_view","denied","none","forbidden_role"); raise PermissionError("전체 열람 권한이 없습니다")
-    row=repo.get(event_id)
-    if not row: repo.audit(event_id,actor_id,"full_view","denied","none","event_not_found"); raise ValueError("이벤트를 찾을 수 없습니다")
     repo.audit(event_id,actor_id,"full_view","granted","full"); return dict(row)
 def submit_blind_verification(session:Session,event_id:str,verifier_id:str,verified_class:str|None,decision:str)->str:
     """블라인드 판정을 추가하고 감사한다. Phase 2 §9.2."""
     if decision not in {"agree","disagree","unreadable","disputed"}: raise ValueError("판정 값이 올바르지 않습니다")
     repo=FeedbackRepository(session)
-    if not repo.get(event_id): raise ValueError("이벤트를 찾을 수 없습니다")
+    row = repo.get(event_id, lock=True)
+    if not row or row["retention_state"] != "held":
+        raise ValueError("a retained feedback event is required")
+    if (_has_viewed(session, event_id, verifier_id, "full")
+            or not _has_viewed(session, event_id, verifier_id, "blinded")):
+        repo.audit(event_id, verifier_id, "blind_verification_submit", "denied", "none", "blind_view_required")
+        raise PermissionError("a blind view is required before submitting a verification")
     vid=str(uuid4()); session.execute(text("INSERT INTO field_feedback_verification(verification_id,event_id,verifier_id,verified_class_version_id,decision,blinded) VALUES(:id,:event,:actor,:class,:decision,TRUE)"),{"id":vid,"event":event_id,"actor":verifier_id,"class":verified_class,"decision":decision})
     repo.audit(event_id,verifier_id,"blind_verification_submit","granted","blinded"); return vid
+
+
+def _has_viewed(session, event_id, actor_id, view):
+    return session.execute(text("""
+        SELECT 1 FROM field_feedback_access_audit
+        WHERE event_id=:event AND actor_id=:actor AND effective_view=:view
+          AND access_outcome='granted'
+        LIMIT 1
+    """), {"event": event_id, "actor": actor_id, "view": view}).scalar() is not None
 def request_deletion(session:Session,event_id:str,deleted_by:str,legal_basis:str|None=None,consent_withdrawal_ref:str|None=None)->str:
     """삭제 tombstone을 만들고 객체 포인터를 제거한다. Phase 2 §3.4/§9.2."""
     row=FeedbackRepository(session).get(event_id)

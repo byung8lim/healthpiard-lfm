@@ -40,7 +40,7 @@ def test_activate_uses_engine_transaction(monkeypatch):
     # Given an approved release
     db = object()
     activated = []
-    monkeypatch.setattr(app.state, "services", _make_services(db, "release.approve"))
+    monkeypatch.setattr(app.state, "services", _make_services(db, "release.activate"))
     monkeypatch.setattr(release, "transaction", lambda _: nullcontext(db))
 
     def activate(session, release_id, approval_event_id):

@@ -2,16 +2,12 @@
 from contextlib import nullcontext
 
 import pytest
-from contextlib import nullcontext
 
 from fastapi.testclient import TestClient
 
 from app.api.routes import release
 from app.main import app
-from fastapi.testclient import TestClient
 
-from app.api.routes import release
-from app.main import app
 from app.release.service import quality_gate
 
 
@@ -47,8 +43,8 @@ def test_exclusion_endpoint_returns_queued_rebuild(monkeypatch):
     })
     monkeypatch.setattr(release, "transaction", lambda _: nullcontext(db))
 
-    def queue(session, run, actor):
-        assert (session, run, actor) == (db, "source", "operator")
+    def queue(session, run, golden, actor):
+        assert (session, run, golden, actor) == (db, "source", "golden", "operator")
         return "rebuild"
 
     monkeypatch.setattr(release.service, "queue_exclusion_rebuild", queue)
@@ -61,31 +57,32 @@ def test_exclusion_endpoint_returns_queued_rebuild(monkeypatch):
     # Then the API returns the new training run for tracking
     assert response.status_code == 202
     assert response.json() == {"run_id": "rebuild", "status": "queued"}
-def test_approved_bleed_rebuild_is_queued_through_build_api(monkeypatch):
-    # Given a release builder and a source run with an approved exclusion.
+
+
+def test_bleed_exclusion_records_operator_approval(monkeypatch):
+    # Given a release approver and a detected candidate.
     session = object()
     recorded = []
     monkeypatch.setattr(app.state, "services", {
         "engine": object(),
         "verify_token": lambda _: "operator",
-        "capability_resolver": lambda actor, capability, scope: capability == "release.build",
+        "capability_resolver": lambda actor, capability, scope: capability == "release.approve",
     })
     monkeypatch.setattr(release, "transaction", lambda _: nullcontext(session))
 
-    def queue_rebuild(db, run_id, actor):
-        recorded.append((db, run_id, actor))
-        return "rebuild-run"
+    def approve(db, candidate, actor, reason):
+        recorded.append((db, candidate, actor, reason))
+        return "approval-event"
 
-    monkeypatch.setattr(release.service, "queue_exclusion_rebuild", queue_rebuild)
+    monkeypatch.setattr(release.service, "approve_bleed_exclusion", approve)
 
-    # When the caller requests a rebuild for an exclusion.
+    # When the approver confirms the exclusion.
     response = TestClient(app).post(
-        "/api/v1/releases/build", headers={"Authorization": "Bearer test"},
-        json={"training_run_id": "source-run", "golden_version_id": "golden",
-              "trigger_reason": "bleed_exclusion"},
+        "/admin-api/releases/bleed/candidate/exclude",
+        headers={"Authorization": "Bearer test"}, json={"reason": "Reviewed confusion matrix"},
     )
 
-    # Then the build delegates to retraining and reports the queued run.
-    assert response.status_code == 202
-    assert response.json() == {"run_id": "rebuild-run", "status": "queued"}
-    assert recorded == [(session, "source-run", "operator")]
+    # Then the API returns the durable approval reference.
+    assert response.status_code == 201
+    assert response.json() == {"approval_event_id": "approval-event"}
+    assert recorded == [(session, "candidate", "operator", "Reviewed confusion matrix")]

@@ -104,31 +104,7 @@ def build_from_evaluation(session, training_run_id, golden_version_id):
     return {"release_id": release_id, "status": status, "gate_flags": flags}
 
 
-def approve_bleed_exclusion(session, candidate_id, actor, reason):
-    candidate = session.execute(text("""
-        SELECT operator_decision, approval_event_id FROM bleed_candidate
-        WHERE candidate_id=:id FOR UPDATE
-    """), {"id": candidate_id}).mappings().first()
-    if candidate is None:
-        raise ValueError("unknown Bleed candidate")
-    if candidate["operator_decision"] == "exclude" and candidate["approval_event_id"]:
-        return candidate["approval_event_id"]
-    if candidate["operator_decision"] not in {"pending", "retest"}:
-        raise ValueError("Bleed candidate is already decided")
-    event_id = str(uuid4())
-    session.execute(text("""
-        INSERT INTO approval_event (approval_event_id, approval_type, subject_type, subject_id,
-                                    actor_id, decision, reason, evidence_refs)
-        VALUES (:event,'class','bleed_candidate',:id,:actor,'approve',:reason,'[]')
-    """), {"event": event_id, "id": candidate_id, "actor": actor, "reason": reason})
-    session.execute(text("""
-        UPDATE bleed_candidate SET operator_decision='exclude', approval_event_id=:event
-        WHERE candidate_id=:id
-    """), {"event": event_id, "id": candidate_id})
-    return event_id
-
-
-def queue_exclusion_rebuild(session, training_run_id, actor):
+def queue_exclusion_rebuild(session, training_run_id, golden_version_id, actor):
     run = session.execute(text("""
         SELECT snapshot_id, config_version_id FROM training_run
         WHERE run_id=:run AND status IN ('succeeded','evaluated') FOR UPDATE
@@ -138,13 +114,15 @@ def queue_exclusion_rebuild(session, training_run_id, actor):
     candidates = session.execute(text("""
         SELECT DISTINCT b.class_version_id, b.approval_event_id FROM bleed_candidate b
         JOIN evaluation_run e ON e.evaluation_id=b.evaluation_id
+        JOIN tflite_evaluation_result result ON result.golden_evaluation_id=e.evaluation_id
         JOIN approval_event a ON a.approval_event_id=b.approval_event_id
         WHERE e.training_run_id=:run AND e.status='succeeded'
+          AND result.golden_version_id=:golden
           AND b.operator_decision='exclude' AND a.decision='approve'
           AND a.approval_type='class' AND a.subject_type='bleed_candidate'
           AND a.subject_id=b.candidate_id
         ORDER BY b.class_version_id, b.approval_event_id
-    """), {"run": training_run_id}).mappings().all()
+    """), {"run": training_run_id, "golden": golden_version_id}).mappings().all()
     excluded = {item["class_version_id"] for item in candidates}
     if not excluded:
         raise ValueError("an approved Bleed exclusion is required")
@@ -236,19 +214,39 @@ def approve(session:Session,release_id:str,decision:str,approver_id:str,reason:s
     """승인 이벤트와 릴리스 승인 행을 함께 쓴다. Phase 2 §3.3/§9.1/§9.5."""
     if decision not in {"approve","reject","exception"}: raise ValueError("승인 결정이 올바르지 않습니다")
     if decision=="exception" and not exception_scope: raise ValueError("예외 승인에는 범위가 필요합니다")
-    release = ReleaseRepository(session).get(release_id)
-    if release is None or (decision in {"approve", "exception"} and release["status"] != "candidate"):
+    status = session.execute(text("""
+        SELECT status FROM model_release WHERE release_id=:id FOR UPDATE
+    """), {"id": release_id}).scalar()
+    if status != "candidate":
         raise ValueError("a release candidate is required for approval")
     now=datetime.now(timezone.utc).replace(tzinfo=None); event=str(uuid4()); rid=str(uuid4())
     session.execute(text("INSERT INTO approval_event(approval_event_id,approval_type,subject_type,subject_id,actor_id,decision,reason,evidence_refs,created_at) VALUES(:event,'release','model_release',:release,:actor,:decision,:reason,:evidence,:now)"),{"event":event,"release":release_id,"actor":approver_id,"decision":"approve" if decision in {"approve","exception"} else "reject","reason":reason,"evidence":json.dumps({"exception_scope":exception_scope}),"now":now})
     session.execute(text("INSERT INTO release_approval(release_approval_id,release_id,approval_event_id,decision,exception_scope,exclusion_strategy,exclusion_target_class_ids,created_at) VALUES(:id,:release,:event,:decision,:scope,:strategy,:targets,:now)"),{"id":rid,"release":release_id,"event":event,"decision":decision,"scope":json.dumps(exception_scope) if exception_scope else None,"strategy":exclusion_strategy,"targets":json.dumps(exclusion_target_class_ids) if exclusion_target_class_ids else None,"now":now})
     if decision in {"approve","exception"}: session.execute(text("UPDATE model_release SET status='approved' WHERE release_id=:id AND status IN ('candidate','blocked')"),{"id":release_id})
+    if decision == "exception":
+        session.execute(text("""
+            UPDATE release_meta SET exception_scope=:scope, policy_version=policy_version+1
+            WHERE release_id=:id
+        """), {"scope": json.dumps(exception_scope), "id": release_id})
     return event
 def activate(session:Session,release_id:str,approval_event_id:str)->None:
     """승인된 후보를 활성화하고 기존 활성 릴리스는 폐기 상태로 바꾼다. Phase 2 §2.6/§9.7."""
+    session.execute(text("SELECT lock_id FROM release_activation_lock WHERE lock_id=1 FOR UPDATE")).scalar_one()
+    status = session.execute(text("""
+        SELECT status FROM model_release WHERE release_id=:id FOR UPDATE
+    """), {"id": release_id}).scalar()
+    if status not in {"approved", "active"}:
+        raise ValueError("an approved release is required")
     if not session.execute(text("SELECT COUNT(*) FROM release_approval WHERE release_id=:id AND approval_event_id=:event AND decision IN ('approve','exception')"),{"id":release_id,"event":approval_event_id}).scalar(): raise ValueError("유효한 승인 이벤트가 없습니다")
+    if status == "active":
+        return
     if check_gates(session,release_id).get("failed"): raise ValueError("필수 gate가 실패했습니다")
     now=datetime.now(timezone.utc).replace(tzinfo=None)
+    session.execute(text("""
+        UPDATE release_meta SET policy_version=policy_version+1
+        WHERE release_id IN (SELECT release_id FROM model_release WHERE status='active')
+           OR release_id=:id
+    """), {"id": release_id})
     session.execute(text("UPDATE model_release SET status='deprecated',deprecated_at=:now WHERE status='active'"),{"now":now})
     result=session.execute(text("UPDATE model_release SET status='active',activated_at=:now WHERE release_id=:id AND status='approved'"),{"now":now,"id":release_id})
     if result.rowcount!=1: raise ValueError("승인 상태 릴리스가 아닙니다")

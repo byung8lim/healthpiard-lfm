@@ -11,6 +11,49 @@ class TrainingConflict(ValueError):
     """The requested snapshot already has a conflicting run."""
 
 
+def cancel_run(session, run_id, actor):
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    row = session.execute(text("""
+        SELECT status, failure_code FROM training_run WHERE run_id=:id FOR UPDATE
+    """), {"id": run_id}).mappings().first()
+    if row is None:
+        raise LookupError(run_id)
+    if row["status"] == "failed" and row["failure_code"] == "cancelled":
+        return
+    if row["status"] not in {"queued", "running"}:
+        raise TrainingConflict("only queued or running training can be cancelled")
+    session.execute(text("""
+        UPDATE training_run SET status='failed', failure_code='cancelled', finished_at=:now
+        WHERE run_id=:id
+    """), {"id": run_id, "now": now})
+    session.execute(text("""
+        INSERT INTO pipeline_run_ledger
+          (ledger_id,run_id,entity_type,entity_id,from_state,to_state,event_type,
+           trigger_reason,actor_type,trigger_name,occurred_at)
+        VALUES (:ledger,:id,'training_run',:id,:status,'failed','state_transition',
+                'cancelled','user',:actor,:now)
+    """), {"ledger": str(uuid4()), "id": run_id, "status": row["status"], "actor": actor, "now": now})
+
+
+def restart_run(session, run_id, actor):
+    row = session.execute(text("""
+        SELECT * FROM training_run WHERE run_id=:id FOR UPDATE
+    """), {"id": run_id}).mappings().first()
+    if row is None:
+        raise LookupError(run_id)
+    if row["status"] != "failed" or row["cycle_id"] is not None:
+        raise TrainingConflict("restart requires a failed standalone training run")
+    targets = row["target_class_version_ids"]
+    return create_run(
+        session, row["snapshot_id"], row["config_version_id"], row["phase_plan"],
+        row["trigger_reason"], row["source_run_id"], row["exclusion_approval_event_id"],
+        json.loads(targets) if isinstance(targets, str) else targets, 42, actor,
+        f"restart:{run_id}", parent_run_id=run_id,
+        source_merge_version_id=row["source_merge_version_id"],
+        source_impact_report_id=row["source_impact_report_id"],
+    )
+
+
 def queue_training_request(session, snapshot_id, config_version_id, phase_plan, actor):
     state = session.execute(text(
         "SELECT state FROM dataset_snapshot WHERE snapshot_id=:id FOR UPDATE"
@@ -39,7 +82,7 @@ def queue_training_request(session, snapshot_id, config_version_id, phase_plan, 
     )
 
 
-def create_run(session:Session,snapshot_id:str,config_version_id:str,phase_plan:str,trigger_reason:str,source_run_id:str|None,exclusion_approval_event_id:str|None,target_class_version_ids:list[str],seed:int,requested_by:str,idempotency_key:str,cycle_id:str|None=None,parent_run_id:str|None=None,source_merge_version_id:str|None=None,source_impact_report_id:str|None=None)->str:
+def create_run(session:Session,snapshot_id:str,config_version_id:str,phase_plan:str,trigger_reason:str,source_run_id:str|None,exclusion_approval_event_id:str|None,target_class_version_ids:list[str],seed:int,requested_by:str,idempotency_key:str,cycle_id:str|None=None,parent_run_id:str|None=None,source_merge_version_id:str|None=None,source_impact_report_id:str|None=None,iteration_no:int=1)->str:
     """불변 snapshot·공개 config를 바인딩하고 ledger에 run_created를 기록한다. Phase 2 §3.3/§9.1/§9.7."""
     if phase_plan not in {"full_pretrain_then_integrate","classifier_only_finetune"}: raise ValueError("지원하지 않는 학습 계획")
     if trigger_reason not in {"user_request","auto_pretrain_iteration","bleed_exclusion","class_merge"}: raise ValueError("지원하지 않는 실행 사유")
@@ -52,7 +95,7 @@ def create_run(session:Session,snapshot_id:str,config_version_id:str,phase_plan:
     now=datetime.now(timezone.utc).replace(tzinfo=None); rid=str(uuid4())
     prior=session.execute(text("SELECT entity_id FROM pipeline_run_ledger WHERE idempotency_key=:key AND entity_type='training_run' LIMIT 1"),{"key":idempotency_key}).scalar()
     if prior:return prior
-    TrainingRepository(session).create({"id":rid,"snapshot":snapshot_id,"config":config_version_id,"bound":now,"cycle":cycle_id,"iteration":1,"parent":parent_run_id,"phases":{"pretrain":"pending","integrate":"pending"},"checkpoints":{},"plan":phase_plan,"trigger":trigger_reason,"source_run":source_run_id,"source_hash":None,"backbone":None,"approval":exclusion_approval_event_id,"targets":target_class_version_ids,"merge":source_merge_version_id,"impact":source_impact_report_id})
+    TrainingRepository(session).create({"id":rid,"snapshot":snapshot_id,"config":config_version_id,"bound":now,"cycle":cycle_id,"iteration":iteration_no,"parent":parent_run_id,"phases":{"pretrain":"pending","integrate":"pending"},"checkpoints":{},"plan":phase_plan,"trigger":trigger_reason,"source_run":source_run_id,"source_hash":None,"backbone":None,"approval":exclusion_approval_event_id,"targets":target_class_version_ids,"merge":source_merge_version_id,"impact":source_impact_report_id})
     session.execute(text("INSERT INTO config_version_propagation_sample(sample_id,version_id,consumer_type,bound_at,propagation_seconds) VALUES(:id,:version,'trainer',:bound,:seconds)"),{"id":str(uuid4()),"version":config_version_id,"bound":now,"seconds":max((now-cfg).total_seconds(),0)})
     session.execute(text("INSERT INTO pipeline_run_ledger(ledger_id,run_id,entity_type,entity_id,from_state,to_state,event_type,trigger_reason,actor_type,trigger_name,occurred_at,idempotency_key) VALUES(:id,:run,'training_run',:entity,NULL,'queued','run_created',:reason,'user',:trigger,:now,:key)"),{"id":str(uuid4()),"run":rid,"entity":rid,"reason":trigger_reason,"trigger":requested_by,"now":now,"key":idempotency_key})
     return rid

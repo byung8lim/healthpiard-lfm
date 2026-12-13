@@ -61,6 +61,7 @@ def build(body: BuildRequest, request: Request, actor: str = Depends(principal))
     except ValueError as exc: raise HTTPException(400, str(exc)) from exc
     except OperationalError as exc:
         raise HTTPException(503, "release database unavailable") from exc
+@router.post("/{release_id}/approve", status_code=201)
 @router.post("/{release_id}/approvals", status_code=201)
 def approve(release_id: str, body: ApprovalRequest, request: Request, actor: str = Depends(principal)):
     services = request.app.state.services
@@ -76,7 +77,7 @@ def approve(release_id: str, body: ApprovalRequest, request: Request, actor: str
 @router.post("/{release_id}/activate")
 def activate(release_id: str, body: ActivationRequest, request: Request, actor: str = Depends(principal)):
     services = request.app.state.services
-    require_capability(actor, "release.approve", services, {"release_id": release_id})
+    require_capability(actor, "release.activate", services, {"release_id": release_id})
     if (engine := services.get("engine")) is None:
         raise HTTPException(503, "release database unavailable")
     try:
