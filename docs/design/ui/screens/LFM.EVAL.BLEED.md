@@ -1,5 +1,6 @@
 # 화면 명세: LFM.EVAL.BLEED — Bleed-Class 분석
-> 버전: 1.0 | 작성일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v1.0
+> 버전: 1.1 | 작성일: 2026-12-13 | 수정일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v4.0
+> 개정: v1.1 — UI-02~05 결함 보완 (요소/상태 명세 추가, Bleed 예시 수정, 제외 계약 명시)
 
 ## 기본 정보
 
@@ -12,7 +13,8 @@
 | 진입 조건 | 로그인 |
 | 사용자 역할 | 모든 운영자 |
 | 관련 요구사항 | F-EVAL-03, P4 |
-| 관련 API | GET /api/v1/evaluation/{id}/bleed |
+| 관련 API | GET /api/v1/evaluation/{id}/bleed (미구현 — Phase 2 목표) |
+| 접근 권한 | 조회: `evaluation.read` / 릴리스 제외: `evaluation.write` |
 
 ## 화면 와이어프레임
 
@@ -30,7 +32,7 @@
 │          │  │ 클래스   │ 영향 클래스  │ FP율  │ 판정       │  │
 │          │  ├──────────┼──────────────┼──────┼──────────────┤  │
 │          │  │ 포도     │ 사과, 오렌지 │ 31%  │ ⚠ Bleed    │  │
-│          │  │ 복숭아   │ 사과         │ 22%  │ ⚠ Bleed    │  │
+│          │  │ 복숭아   │ 사과, 귤     │ 22%  │ ⚠ Bleed    │  │
 │          │  └──────────┴──────────────┴──────┴──────────────┘  │
 │          │                                                      │
 │          │  [Bleed 판정 기준]                                   │
@@ -42,18 +44,50 @@
 └──────────┴─────────────────────────────────────────────────────┘
 ```
 
+## 요소 명세
+
+| 요소 ID | 유형 | 레이블 | 필수 | 권한 | 상태 |
+|---|---|---|---|---|---|
+| BLD-TBL | 테이블 | Bleed-Class 목록 | Y | evaluation.read | 항상 렌더링 |
+| BLD-CHK | 체크박스 | 클래스 선택 | N | evaluation.read | 항상 활성 |
+| BLD-EXCL | 버튼 | 릴리스에서 제외 | N | evaluation.write | 1개 이상 선택 시 활성 |
+| BLD-IMG | 버튼 | 영향 이미지 조회 → | N | evaluation.read | 1개 선택 시 활성 |
+| BLD-CRIT | 정보 패널 | Bleed 판정 기준 | Y | evaluation.read | 항상 표시 |
+
 ## 이벤트 명세
 
 | 이벤트 ID | 트리거 | API | 성공 |
 |---|---|---|---|
 | EV-01 | 화면 진입 | GET /evaluation/{id}/bleed | Bleed 목록 렌더링 |
-| EV-02 | 선택 → [릴리스에서 제외] | POST /evaluation/{id}/bleed-exclude | bleed_candidate.excluded = true |
-| EV-03 | [영향 이미지 조회 →] | — | LFM.EVAL.MATRIX (클래스 필터) 이동 |
+| EV-02 | 선택 → [릴리스에서 제외] | POST /evaluation/{id}/bleed-exclude → `bleed_candidate.operator_decision='excluded', approval_event_id` 기록 | 제외 처리 완료, 릴리스 Gate 반영 |
+| EV-03 | [영향 이미지 조회 →] | — | LFM.EVAL.MATRIX 이동 (true_class_id=선택 클래스 필터 전달) |
+
+## 상태 정의
+
+| 상태 | 동작 |
+|---|---|
+| 로딩 | 목록 스피너 표시 |
+| 정상 (후보 존재) | 체크박스 활성, 제외 버튼 비활성 |
+| 클래스 선택됨 | 제외 버튼 활성, 영향 이미지 버튼 활성 |
+| 제외 처리 중 | 버튼 비활성, 로딩 인디케이터 |
+| 제외 완료 | 해당 행 "제외됨" 뱃지 표시 |
+| Bleed 없음 | 빈 목록 메시지 표시 |
+| 오류 | 오류 토스트 + 재시도 |
+
+## 오류 상태 처리
+
+| 상태 | 발생 조건 | UI 동작 |
+|---|---|---|
+| 빈 목록 | Bleed-Class 없음 | "Bleed-Class가 탐지되지 않았습니다." |
+| 권한 없음 (조회) | 403, evaluation.read 미보유 | 403 메시지 |
+| 권한 없음 (제외) | 403, evaluation.write 미보유 | 제외 버튼 비활성화 |
+| 제외 실패 | 500 | 오류 토스트 + 재시도 |
 
 ## 수용 기준
 
 | TC-ID | 시나리오 | 예상 결과 |
 |---|---|---|
 | TC-EVAL-03-01 | 화면 진입 | Bleed 후보 목록 렌더링 |
-| TC-EVAL-03-02 | 클래스 선택 → 릴리스 제외 | bleed_candidate.excluded = true, 릴리스 Gate 반영 |
+| TC-EVAL-03-02 | 클래스 선택 → 릴리스 제외 | bleed_candidate.operator_decision='excluded', approval_event_id 생성, 릴리스 Gate 반영 |
 | TC-EVAL-03-03 | Bleed 없는 평가 | "Bleed-Class가 탐지되지 않았습니다." 표시 |
+| TC-EVAL-03-04 | evaluation.write 미보유 운영자 | 제외 버튼 비활성화, 403 반환 시 오류 메시지 |

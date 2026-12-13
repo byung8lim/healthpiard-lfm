@@ -1,5 +1,6 @@
 # 화면 명세: LFM.CYCLE.DETAIL — 자동학습 사이클 상세
-> 버전: 1.0 | 작성일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v1.0
+> 버전: 1.1 | 작성일: 2026-12-13 | 수정일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v4.0
+> 개정: v1.1 — UI-07·08 결함 보완 (API 경로 수정, 요소 명세·비동기 상태·오류 처리 추가)
 
 ## 기본 정보
 
@@ -12,7 +13,8 @@
 | 진입 조건 | 로그인 |
 | 사용자 역할 | 모든 운영자 |
 | 관련 요구사항 | F-TRAIN-03, P5 |
-| 관련 API | GET /api/v1/cycles/{id}, POST /api/v1/cycles/{id}/pause·resume·abort |
+| 관련 API | POST /admin-api/cycles/{id}/pause, POST /admin-api/cycles/{id}/resume, POST /admin-api/cycles/{id}/abort |
+| 접근 권한 | 조회: `cycle.read` / 제어: `cycle.write` |
 
 ## 화면 와이어프레임
 
@@ -39,14 +41,46 @@
 └──────────┴─────────────────────────────────────────────────────┘
 ```
 
+## 요소 명세
+
+| 요소 ID | 유형 | 레이블 | 필수 | 권한 | 상태 |
+|---|---|---|---|---|---|
+| CYC-STATUS | 배지 | 현재 상태 | Y | cycle.read | 항상 |
+| CYC-PAUSE | 버튼 | 일시정지 | N | cycle.write | running 상태일 때만 활성 |
+| CYC-RESUME | 버튼 | 재개 | N | cycle.write | paused 상태일 때만 활성 |
+| CYC-ABORT | 버튼 | 중단 | N | cycle.write | running/paused 상태일 때만 활성 |
+| CYC-TABLE | 테이블 | 반복별 정확도 | Y | cycle.read | 항상 |
+
 ## 이벤트 명세
 
 | 이벤트 ID | 트리거 | API | 성공 |
 |---|---|---|---|
-| EV-01 | 화면 진입 | GET /cycles/{id} | 사이클 정보 렌더링 |
-| EV-02 | [일시정지] | POST /cycles/{id}/pause | 상태 paused |
-| EV-03 | [중단] | POST /cycles/{id}/abort | 상태 aborted |
-| EV-04 | 반복 행 클릭 | — | LFM.TRAIN.DETAIL 이동 |
+| EV-01 | 화면 진입 | (사이클 목록에서 ID 전달, 상세 조회 미구현) | 사이클 정보 렌더링 |
+| EV-02 | [일시정지] | POST /admin-api/cycles/{id}/pause | 상태 paused, 버튼 전환 (일시정지→재개) |
+| EV-03 | [재개] | POST /admin-api/cycles/{id}/resume | 상태 running |
+| EV-04 | [중단] | POST /admin-api/cycles/{id}/abort | 상태 aborted, 제어 버튼 비활성 |
+| EV-05 | 반복 행 클릭 | — | LFM.TRAIN.DETAIL 이동 |
+
+## 비동기 상태 처리
+
+| 상태 | 표시 | 갱신 주기 | 취소 가능 |
+|---|---|---|---|
+| queued | 대기 중 | 10초 폴링 | O |
+| running | 실행 중 (반복 N/M) | 5초 폴링 | O (일시정지/중단) |
+| paused | 일시정지 | — | O (중단) |
+| completed | 완료 | — | X |
+| aborted | 중단됨 | — | X |
+| failed | 실패 (사유) | — | X |
+
+> 재접속 복원: 페이지 새로고침 시 `cycle_id` 기반으로 최신 상태 재조회.
+
+## 오류 상태 처리
+
+| 상태 | 발생 조건 | UI 동작 |
+|---|---|---|
+| 조회 실패 | 500 | 오류 토스트 + 재시도 |
+| 제어 실패 | 500 | 오류 토스트, 현재 상태 유지 |
+| 권한 없음 | 403, cycle.write 미보유 | 제어 버튼 비활성 |
 
 ## 수용 기준
 

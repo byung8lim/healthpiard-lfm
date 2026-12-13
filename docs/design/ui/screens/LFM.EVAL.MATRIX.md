@@ -1,5 +1,6 @@
 # 화면 명세: LFM.EVAL.MATRIX — 혼동행렬 시각화
-> 버전: 1.0 | 작성일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v1.0
+> 버전: 1.1 | 작성일: 2026-12-13 | 수정일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v4.0
+> 개정: v1.1 — UI-02~04 결함 보완 (오류 상태·권한·P7 이미지 조회 계약 추가)
 
 ## 기본 정보
 
@@ -13,7 +14,8 @@
 | 선행 화면 | LFM.EVAL.RESULT |
 | 사용자 역할 | 모델 운영자, 데이터 큐레이터, 시스템 관리자 |
 | 관련 요구사항 | P3, P7 |
-| 관련 API | GET /api/v1/evaluation/{id}/matrix |
+| 관련 API | GET /api/v1/evaluation/{id}/matrix (미구현 — Phase 2 목표) |
+| 접근 권한 | 조회: `evaluation.read` / 이미지 조회: `evaluation.read` |
 
 ## 화면 와이어프레임
 
@@ -50,7 +52,8 @@
 | ① | 클래스 필터 | 셀렉트박스 (다중) | 평가 대상 클래스 목록 | 전체 | 항상 |
 | ② | 표시 기준 | 라디오 | 고정 (건수/비율) | 비율(%) | 항상 |
 | ③ | 혼동행렬 셀 | 클릭 가능 히트맵 | GET /evaluation/{id}/matrix | — | 항상 |
-| ④ | 문제 이미지 패널 | 썸네일 목록 | GET /evaluation/{id}/matrix/images?true=X&pred=Y | — | 셀 선택 후 |
+| ④ | 문제 이미지 패널 | 썸네일 목록 | GET /evaluation/{id}/matrix/images?true_class_id=X&pred_class_id=Y&cursor=&limit=20 | — | 셀 선택 후 |
+| ⑤ | 더 보기 버튼 | 버튼 | cursor 기반 페이지네이션 | — | next_cursor 존재 시 |
 
 ## 색상 규칙
 
@@ -65,7 +68,7 @@
 
 | 이벤트 ID | 트리거 | 처리 | 결과 |
 |---|---|---|---|
-| EV-01 | 셀 클릭 (실제=A, 예측=B) | GET /matrix/images?true=A&pred=B | 오른쪽 패널 이미지 목록 갱신 |
+| EV-01 | 셀 클릭 (실제=A, 예측=B) | GET /evaluation/{id}/matrix/images?true_class_id=A&pred_class_id=B&limit=20 → `{items:[{image_id,thumbnail_url,sha256}], total, next_cursor}` | 오른쪽 패널 이미지 목록 갱신 (cursor 기반) |
 | EV-02 | [Bleed-Class 탐지 →] 클릭 | — | LFM.EVAL.BLEED로 이동 |
 | EV-03 | 이미지 썸네일 클릭 | — | LFM.IMG.DETAIL 모달 또는 이동 |
 | EV-04 | ① ② 필터 변경 | 클라이언트 재렌더링 | 행렬 표시 갱신 (서버 재요청 없음) |
@@ -79,6 +82,16 @@
 | 셀 선택됨 | 오른쪽 패널 열림, 선택 셀 하이라이트 |
 | 이미지 로딩 | 패널 스피너 |
 | 오류 | "평가 데이터를 불러오지 못했습니다." |
+
+## 오류 상태 처리
+
+| 상태 | 발생 조건 | UI 동작 |
+|---|---|---|
+| 빈 행렬 | confusion_matrix_entry 없음 | "평가 데이터가 없습니다." 메시지 |
+| 이미지 0건 | true_class=pred_class (대각선), 또는 오분류 없음 | "해당 조합의 이미지가 없습니다." |
+| 조회 실패 | 500 | 오류 토스트 + 재시도 버튼 |
+| 권한 없음 | 403 (evaluation.read 미보유) | 403 메시지 표시, 행렬 접근 불가 |
+| 이미지 조회 실패 | 500 | 패널 오류 메시지 + 재시도 |
 
 ## 수용 기준
 

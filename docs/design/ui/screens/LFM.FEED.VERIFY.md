@@ -1,5 +1,6 @@
 # 화면 명세: LFM.FEED.VERIFY — 피드백 검증
-> 버전: 1.0 | 작성일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v1.0
+> 버전: 1.1 | 작성일: 2026-12-13 | 수정일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v4.0
+> 개정: v1.1 — UI-07 결함 보완 (API 경로 수정, 맹검 단계 명시, 요소·오류 상태 추가)
 
 ## 기본 정보
 
@@ -12,7 +13,8 @@
 | 진입 조건 | 로그인, capability: feedback.write |
 | 사용자 역할 | 데이터 운영자, 시스템 관리자 |
 | 관련 요구사항 | F-FEED-02 |
-| 관련 API | GET /api/v1/feedback/{id}, PUT /api/v1/feedback/{id} |
+| 관련 API | GET /admin-api/field-feedback/{event_id}/for-verification, POST /admin-api/field-feedback/{event_id}/blind-verifications |
+| 접근 권한 | 조회: `feedback.read` / 검증 제출: `feedback.write` |
 
 ## 화면 와이어프레임
 
@@ -43,14 +45,37 @@
 └──────────┴─────────────────────────────────────────────────────┘
 ```
 
+## 요소 명세
+
+| 요소 ID | 유형 | 레이블 | 필수 | 권한 | 상태 |
+|---|---|---|---|---|---|
+| FV-IMG | 이미지 | 현장 이미지 | Y | feedback.read | 항상 |
+| FV-INFO | 정보 패널 | 피드백 정보 (수집일·예측·실제·신뢰도) | Y | feedback.read | 항상 |
+| FV-CLASS | 셀렉트박스 | 실제 클래스 | Y | feedback.write | 항상 |
+| FV-MODE | 라디오 | 처리 방식 (클래스 추가/격리) | Y | feedback.write | 항상 |
+| FV-MEMO | 텍스트 영역 | 메모 | N | feedback.write | 항상 |
+| FV-SUBMIT | 버튼 | 검증 완료 | N | feedback.write | 항상 |
+| FV-SKIP | 버튼 | 건너뜀 | N | feedback.write | 항상 |
+
 ## 이벤트 명세
+
+> **맹검 단계**: 검증자는 모델 예측 결과를 보지 않고 먼저 클래스를 선택(1차), 이후 모델 예측과 비교(2차) — `blind-verifications` API 활용.
 
 | 이벤트 ID | 트리거 | API | 성공 |
 |---|---|---|---|
-| EV-01 | 화면 진입 | GET /feedback/{id} | 피드백 정보 렌더링 |
-| EV-02 | [검증 완료] (클래스 추가) | PUT /feedback/{id} + POST /images | 이미지 클래스 등록, 상태 verified |
-| EV-03 | [검증 완료] (격리) | PUT /feedback/{id} + POST /isolation | 격리 처리 |
-| EV-04 | [건너뜀] | PUT /feedback/{id}/skip | 다음 피드백으로 이동 |
+| EV-01 | 화면 진입 | GET /admin-api/field-feedback/{event_id}/for-verification | 피드백 정보 렌더링 (모델 예측 숨김) |
+| EV-02 | [검증 완료] (클래스 추가) | POST /admin-api/field-feedback/{event_id}/blind-verifications | 맹검 검증 기록, 이미지 학습 후보 등록 |
+| EV-03 | [검증 완료] (격리) | POST /admin-api/field-feedback/{event_id}/blind-verifications (action=isolate) | 격리 처리, 피드백 완료 |
+| EV-04 | [건너뜀] | POST /admin-api/field-feedback/{event_id}/blind-verifications (action=skip) | 다음 피드백으로 이동 |
+
+## 오류 상태 처리
+
+| 상태 | 발생 조건 | UI 동작 |
+|---|---|---|
+| 조회 실패 | 500 | 오류 토스트 + 재시도 |
+| 검증 실패 | 500 | 오류 메시지, 입력 유지 |
+| 부분 실패 | 클래스 추가는 성공, 격리 실패 | "일부 처리에 실패했습니다." + 상세 |
+| 권한 없음 | 403, feedback.write 미보유 | 버튼 비활성 |
 
 ## 수용 기준
 

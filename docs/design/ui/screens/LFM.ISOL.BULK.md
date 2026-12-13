@@ -1,5 +1,6 @@
 # 화면 명세: LFM.ISOL.BULK — 격리 일괄 처리
-> 버전: 1.0 | 작성일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v1.0
+> 버전: 1.1 | 작성일: 2026-12-13 | 수정일: 2026-12-13 | 준거: UI_DESIGN_GUIDE.md v4.0
+> 개정: v1.1 — UI-07 결함 보완 (API 경로 수정, 요소·이벤트·상태 명세 추가)
 
 ## 기본 정보
 
@@ -12,7 +13,8 @@
 | 진입 조건 | 로그인, capability: isolation.write |
 | 사용자 역할 | 데이터 운영자, 시스템 관리자 |
 | 관련 요구사항 | F-QUAL-04, P6 |
-| 관련 API | POST /api/v1/isolation/bulk-approvals |
+| 관련 API | POST /admin-api/isolation/bulk-approvals |
+| 접근 권한 | 조회: `isolation.read` / 실행: `isolation.write` |
 
 ## 화면 와이어프레임
 
@@ -43,12 +45,39 @@
 └──────────┴─────────────────────────────────────────────────────┘
 ```
 
+## 요소 명세
+
+| 요소 ID | 유형 | 레이블 | 필수 | 권한 | 상태 |
+|---|---|---|---|---|---|
+| IB-MODE | 라디오 | 처리 방식 | Y | isolation.write | 항상 |
+| IB-CLASS | 멀티셀렉트 | 클래스 선택 | Y | isolation.read | 항상 |
+| IB-ACTION | 라디오 | 적용 동작 (복원/삭제) | Y | isolation.write | 항상 |
+| IB-PREVIEW | 테이블 | 영향 범위 미리보기 | N | isolation.read | 클래스 선택 후 |
+| IB-SUBMIT | 버튼 | 일괄 처리 실행 | N | isolation.write | 클래스 선택 시 활성 |
+
+## 이벤트 명세
+
+| 이벤트 ID | 트리거 | API | 성공 |
+|---|---|---|---|
+| EV-01 | 클래스 선택 완료 | (클라이언트 계산) | 영향 범위 미리보기 갱신 |
+| EV-02 | [일괄 처리 실행] (복원) | POST /admin-api/isolation/bulk-approvals (decision=approve) | 처리 완료 메시지, 목록 갱신 |
+| EV-03 | [일괄 처리 실행] (삭제) | A02 확인창 → POST /admin-api/isolation/bulk-approvals (decision=reject) | 삭제 완료 메시지 |
+| EV-04 | [취소] | — | LFM.ISOL.LIST 이동 |
+
 ## 유효성 검사
 
 | 검증 ID | 조건 | 메시지 |
 |---|---|---|
 | A01 | ② 클래스 미선택 | "처리할 클래스를 선택해주세요." |
 | A02 | 영구 삭제 선택 | "영구 삭제는 되돌릴 수 없습니다. 계속하시겠습니까?" (확인창) |
+
+## 오류 상태 처리
+
+| 상태 | 발생 조건 | UI 동작 |
+|---|---|---|
+| 처리 실패 | 500 | 오류 토스트 + 재시도 |
+| manifest 만료 | 400 | "처리 세션이 만료되었습니다. 다시 선택해주세요." |
+| 권한 없음 | 403, isolation.write 미보유 | 실행 버튼 비활성 |
 
 ## 수용 기준
 
