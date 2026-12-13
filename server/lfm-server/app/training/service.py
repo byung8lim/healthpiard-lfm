@@ -1,10 +1,44 @@
 """학습 실행 생성·계보 트리거; Phase 2 §2.5/§3.3/§4.8/§9.1·§9.7, P2/P4/P5/P8."""
-import hashlib,json
+import json
 from datetime import datetime,timezone
 from uuid import uuid4
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from .repository import TrainingRepository
+
+
+class TrainingConflict(ValueError):
+    """The requested snapshot already has a conflicting run."""
+
+
+def queue_training_request(session, snapshot_id, config_version_id, phase_plan, actor):
+    state = session.execute(text(
+        "SELECT state FROM dataset_snapshot WHERE snapshot_id=:id FOR UPDATE"
+    ), {"id": snapshot_id}).scalar()
+    if state != "frozen":
+        raise ValueError("a frozen snapshot is required")
+
+    conflict = session.execute(text("""
+        SELECT run_id FROM training_run
+        WHERE snapshot_id=:snapshot AND (config_version_id=:config OR status='running')
+        LIMIT 1 FOR UPDATE
+    """), {"snapshot": snapshot_id, "config": config_version_id}).scalar()
+    if conflict is not None:
+        raise TrainingConflict("a conflicting training run already exists")
+
+    targets = session.execute(text("""
+        SELECT DISTINCT assignment.class_version_id
+        FROM dataset_snapshot_item AS item
+        JOIN class_assignment AS assignment ON item.assignment_id=assignment.assignment_id
+        WHERE item.snapshot_id=:snapshot
+        ORDER BY assignment.class_version_id
+    """), {"snapshot": snapshot_id}).scalars().all()
+    return create_run(
+        session, snapshot_id, config_version_id, phase_plan, "user_request",
+        None, None, list(targets), 42, actor, str(uuid4())
+    )
+
+
 def create_run(session:Session,snapshot_id:str,config_version_id:str,phase_plan:str,trigger_reason:str,source_run_id:str|None,exclusion_approval_event_id:str|None,target_class_version_ids:list[str],seed:int,requested_by:str,idempotency_key:str,cycle_id:str|None=None,parent_run_id:str|None=None,source_merge_version_id:str|None=None,source_impact_report_id:str|None=None)->str:
     """불변 snapshot·공개 config를 바인딩하고 ledger에 run_created를 기록한다. Phase 2 §3.3/§9.1/§9.7."""
     if phase_plan not in {"full_pretrain_then_integrate","classifier_only_finetune"}: raise ValueError("지원하지 않는 학습 계획")
@@ -16,7 +50,6 @@ def create_run(session:Session,snapshot_id:str,config_version_id:str,phase_plan:
     if trigger_reason=="bleed_exclusion" and not exclusion_approval_event_id: raise ValueError("Bleed 제외 승인이 필요합니다")
     if trigger_reason=="class_merge" and not (source_merge_version_id and source_impact_report_id): raise ValueError("병합 출처와 영향 보고서가 필요합니다")
     now=datetime.now(timezone.utc).replace(tzinfo=None); rid=str(uuid4())
-    seedkey=hashlib.sha256(f"{snapshot_id}:{config_version_id}:{phase_plan}:{seed}:{trigger_reason}".encode()).hexdigest()
     prior=session.execute(text("SELECT entity_id FROM pipeline_run_ledger WHERE idempotency_key=:key AND entity_type='training_run' LIMIT 1"),{"key":idempotency_key}).scalar()
     if prior:return prior
     TrainingRepository(session).create({"id":rid,"snapshot":snapshot_id,"config":config_version_id,"bound":now,"cycle":cycle_id,"iteration":1,"parent":parent_run_id,"phases":{"pretrain":"pending","integrate":"pending"},"checkpoints":{},"plan":phase_plan,"trigger":trigger_reason,"source_run":source_run_id,"source_hash":None,"backbone":None,"approval":exclusion_approval_event_id,"targets":target_class_version_ids,"merge":source_merge_version_id,"impact":source_impact_report_id})

@@ -4,9 +4,10 @@ import re
 
 def validate_migrations(directory: str | Path) -> list[str]:
     """테이블·PK·FK 순서·CHECK·ENUM 선언을 정규식으로 검증한다."""
-    files=sorted(Path(directory).glob("V00[1-5]*.sql")); errors=[]; tables=set()
+    root = Path(directory)
+    files=sorted(path for path in root.glob("V*.sql") if re.match(r"V\d+__", path.name)); errors=[]; tables=set()
     is_fixture = all((Path(directory)/f"V00{i}__test.sql").exists() for i in (1,2,3)) and (Path(directory)/"V004__test.sql").exists()
-    if len(files)!=5 and not is_fixture:
+    if not is_fixture and not all(any(path.name.startswith(f"V{number:03d}__") for path in files) for number in range(1, 6)):
         return [f"expected V001~V004 baseline plus V005 migration files, found {len(files)}"]
     for path in files:
         sql=re.sub(r"--.*?$", "", path.read_text(encoding="utf-8"), flags=re.M)
@@ -39,4 +40,4 @@ if __name__ == "__main__":
     issues=validate_migrations(root)
     if issues:
         print("\n".join(issues)); raise SystemExit(1)
-    print("V001~V005 structure OK")
+    print("Migration structure OK")

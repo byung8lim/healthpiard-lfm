@@ -1,6 +1,21 @@
 """Cycle 2 기본 config-registry 키 정의; Phase 2 §2/쟁점-01~06, P2/P5."""
 # Cycle 1 기본 키 원본은 현재 저장소에 이관되지 않았다. bootstrap은 빈 목록도 허용한다.
+RUNTIME_KEYS = {
+    ("release", "min_class_accuracy"): ("float", 0.80, 0.0, 1.0),
+    ("release", "min_release_class_count"): ("int", 2, 1, 100),
+    ("release", "min_images_per_class"): ("int", 30, 1, 10000),
+    ("release", "max_tflite_accuracy_drop"): ("float", 0.03, 0.0, 0.2),
+    ("training", "target_accuracy"): ("float", 0.90, 0.0, 1.0),
+    ("bleed", "min_sample_count"): ("int", 10, 1, 1000),
+    ("bleed", "fp_ratio_threshold"): ("float", 0.15, 0.0, 1.0),
+    ("feedback", "retention_days"): ("int", 3, 1, 365),
+    ("feedback", "offline_window_hours"): ("int", 24, 1, 168),
+}
+
 CYCLE1_DEFAULT_KEYS = [
+    *({"namespace": namespace, "key_name": key, "type": kind, "default": default,
+       "range": [minimum, maximum]}
+      for (namespace, key), (kind, default, minimum, maximum) in RUNTIME_KEYS.items()),
     {"namespace": "class", "key_name": "min_accuracy", "type": "float", "default": 0.80, "range": [0.0, 1.0]},
     {"namespace": "class", "key_name": "min_image_count", "type": "int", "default": 30, "range": [1, 1000000]},
     {"namespace": "release", "key_name": "min_class_count", "type": "int", "default": 2, "range": [1, 10000]},

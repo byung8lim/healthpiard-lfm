@@ -16,6 +16,14 @@ class ConfigRepository:
         rows=self.session.execute(text("SELECT * FROM dynamic_config_entry WHERE version_id=:v ORDER BY `key`"),{"v":version_id}).mappings()
         import json
         return tuple(DynamicConfigEntry(row['entry_id'],row['namespace'],row['key'],json.loads(row['value_json']) if isinstance(row['value_json'],str) else row['value_json'],row['type']) for row in rows)
+    def history(self, namespace: str | None) -> list[DynamicConfigVersion]:
+        rows = self.session.execute(text("""
+            SELECT * FROM dynamic_config_version
+            WHERE :namespace IS NULL OR namespace=:namespace
+            ORDER BY created_at DESC, namespace, version_no DESC
+            LIMIT 100
+        """), {"namespace": namespace}).mappings()
+        return [self._version(row) for row in rows]
     def publish(self, namespace: str, base_version_id: str | None, version_id: str, version_no: int, content_hash: str, entries: tuple[DynamicConfigEntry,...]) -> DynamicConfigVersion:
         current=self.latest(namespace)
         if (current.version_id if current else None) != base_version_id: raise ConfigConflict("base_version_id is stale")
