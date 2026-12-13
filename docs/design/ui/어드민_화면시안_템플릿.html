@@ -1,0 +1,698 @@
+<title>LFM 어드민</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* === 디자인 토큰 — 파이프라인 운영 대시보드 === */
+:root {
+  --bg:       #f0f2f5;
+  --surface:  #ffffff;
+  --surface2: #f7f8fa;
+  --border:   #e2e5eb;
+  --text:     #111827;
+  --text2:    #4b5563;
+  --text3:    #9ca3af;
+  --accent:   #1d4ed8;
+  --accent-bg:#eff6ff;
+  --ok:       #15803d;  --ok-bg:  #dcfce7;
+  --warn:     #b45309;  --warn-bg:#fef9c3;
+  --bad:      #b91c1c;  --bad-bg: #fee2e2;
+  --run:      #0369a1;  --run-bg: #e0f2fe;
+  --top-h:    52px;
+  --pipe-h:   76px;
+  --radius:   8px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0f1117; --surface:#1a1d27; --surface2:#22263a;
+    --border:#2d3348; --text:#f1f3f9; --text2:#9aa3bf; --text3:#525c78;
+    --accent:#3b82f6; --accent-bg:#1e2a4a;
+    --ok:#22c55e; --ok-bg:#0f2d1a;
+    --warn:#f59e0b; --warn-bg:#2d2000;
+    --bad:#f87171; --bad-bg:#2d0f0f;
+    --run:#38bdf8; --run-bg:#0c2130;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0f1117; --surface:#1a1d27; --surface2:#22263a;
+  --border:#2d3348; --text:#f1f3f9; --text2:#9aa3bf; --text3:#525c78;
+  --accent:#3b82f6; --accent-bg:#1e2a4a;
+  --ok:#22c55e; --ok-bg:#0f2d1a;
+  --warn:#f59e0b; --warn-bg:#2d2000;
+  --bad:#f87171; --bad-bg:#2d0f0f;
+  --run:#38bdf8; --run-bg:#0c2130;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', 'Malgun Gothic', '맑은 고딕', sans-serif;
+  font-size: 13px; line-height: 1.5;
+  background: var(--bg); color: var(--text);
+  padding-left: max(0px, env(safe-area-inset-left,0px));
+  padding-right: max(0px, env(safe-area-inset-right,0px));
+  padding-block: 0;
+}
+
+/* ── 상단 바 ── */
+.topbar {
+  position: fixed; top: env(safe-area-inset-top,0px); left: 0; right: 0; z-index: 100;
+  height: var(--top-h);
+  background: #0f172a; color: #f8fafc;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 max(16px, env(safe-area-inset-left,0px)) 0 max(16px, env(safe-area-inset-left,0px));
+  border-bottom: 1px solid #1e293b;
+}
+.topbar-brand { font-weight: 700; font-size: 14px; letter-spacing: .2px; white-space: nowrap; }
+.topbar-brand .v { font-size: 10px; background: #1e3a5f; color: #93c5fd; padding: 2px 6px; border-radius: 4px; margin-left: 6px; font-weight: 500; }
+.topbar-sep { width: 1px; height: 22px; background: #334155; margin: 0 4px; }
+.topbar-crumb { font-size: 12px; color: #94a3b8; }
+.topbar-crumb b { color: #e2e8f0; }
+.topbar-spacer { flex: 1; }
+.topbar-user { font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 8px; }
+.topbar-user .role { background: #1e3a5f; color: #93c5fd; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; }
+.topbar-theme { background: none; border: 1px solid #334155; color: #94a3b8; border-radius: 5px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+.topbar-theme:hover { background: #1e293b; color: #e2e8f0; }
+
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto;
+  height: env(safe-area-inset-top,0px); background: #0f172a; z-index: 101;
+}
+
+/* ── 파이프라인 바 ── */
+.pipebar {
+  position: fixed; top: calc(env(safe-area-inset-top,0px) + var(--top-h)); left: 0; right: 0; z-index: 90;
+  height: var(--pipe-h);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 max(16px, env(safe-area-inset-left,0px));
+  overflow-x: auto; gap: 0;
+}
+.pipe-stage {
+  display: flex; align-items: center; gap: 0;
+  flex-shrink: 0;
+}
+.pipe-btn {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 14px; cursor: pointer; border: none; background: none;
+  border-radius: var(--radius); transition: background .15s;
+  min-width: 90px; position: relative;
+}
+.pipe-btn:hover { background: var(--surface2); }
+.pipe-btn.active { background: var(--accent-bg); }
+.pipe-btn .picon { font-size: 18px; margin-bottom: 2px; }
+.pipe-btn .plabel { font-size: 11px; font-weight: 600; color: var(--text2); white-space: nowrap; }
+.pipe-btn.active .plabel { color: var(--accent); }
+.pipe-btn .pbadge {
+  position: absolute; top: 4px; right: 10px;
+  font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 8px;
+  line-height: 1.4;
+}
+.pbadge.ok   { background: var(--ok-bg);   color: var(--ok); }
+.pbadge.warn { background: var(--warn-bg); color: var(--warn); }
+.pbadge.bad  { background: var(--bad-bg);  color: var(--bad); }
+.pbadge.run  { background: var(--run-bg);  color: var(--run); }
+.pbadge.muted{ background: var(--surface2);color: var(--text3); }
+.pipe-arrow { color: var(--text3); font-size: 16px; padding: 0 2px; flex-shrink: 0; }
+
+/* ── 콘텐츠 영역 ── */
+.content {
+  margin-top: calc(env(safe-area-inset-top,0px) + var(--top-h) + var(--pipe-h));
+  padding: 20px max(16px, env(safe-area-inset-right,0px)) 48px max(16px, env(safe-area-inset-left,0px));
+  min-height: calc(100vh - var(--top-h) - var(--pipe-h));
+}
+
+/* ── 뷰 ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── 섹션 타이틀 ── */
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sec-title { font-size: 15px; font-weight: 700; }
+.sec-sub   { font-size: 12px; color: var(--text2); }
+
+/* ── Action Queue ── */
+.aq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 12px; margin-bottom: 24px; }
+.aq-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+  position: relative; overflow: hidden;
+}
+.aq-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+}
+.aq-card.urgent::before { background: var(--bad); }
+.aq-card.warn::before   { background: var(--warn); }
+.aq-card.info::before   { background: var(--run); }
+.aq-card.ok::before     { background: var(--ok); }
+.aq-card-top { display: flex; align-items: center; gap: 8px; }
+.aq-icon { font-size: 20px; }
+.aq-title { font-size: 13px; font-weight: 600; }
+.aq-count { margin-left: auto; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.aq-count.bad  { color: var(--bad); }
+.aq-count.warn { color: var(--warn); }
+.aq-count.run  { color: var(--run); }
+.aq-count.ok   { color: var(--ok); }
+.aq-desc { font-size: 11.5px; color: var(--text2); }
+.aq-action {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--accent); color: #fff; border: none;
+  padding: 5px 12px; border-radius: 5px; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; align-self: flex-start;
+}
+.aq-action:hover { opacity: .88; }
+.aq-action.ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.aq-action.ghost:hover { background: var(--border); }
+
+/* ── KPI 타일 ── */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 10px; margin-bottom: 24px; }
+.kpi {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.kpi .kl { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.kpi .kv { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi .kd { font-size: 11px; margin-top: 2px; color: var(--text3); }
+.kpi .kd.up { color: var(--ok); }
+.kpi .kd.down { color: var(--bad); }
+
+/* ── 테이블 ── */
+.tbl-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); margin-bottom: 20px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { padding: 9px 12px; text-align: left; font-weight: 600; font-size: 11px; color: var(--text2); background: var(--surface2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+.code { font-family: 'Consolas', monospace; font-size: 11px; background: var(--surface2); padding: 1px 5px; border-radius: 3px; }
+
+/* ── 뱃지 ── */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10.5px; font-weight: 600; }
+.badge.ok   { background: var(--ok-bg);   color: var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad  { background: var(--bad-bg);  color: var(--bad); }
+.badge.run  { background: var(--run-bg);  color: var(--run); }
+.badge.muted{ background: var(--surface2);color: var(--text3); }
+
+/* ── 필터 행 ── */
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+.filter-row select, .filter-row input {
+  padding: 5px 10px; font-size: 12px; border: 1px solid var(--border);
+  border-radius: 5px; background: var(--surface); color: var(--text); font-family: inherit;
+}
+.filter-row input[type=search] { min-width: 180px; }
+
+/* ── 혼동 행렬 ── */
+.cm-wrap { overflow-x: auto; }
+.cm { display: inline-grid; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 11.5px; min-width: max-content; }
+.cm-cell { padding: 7px 10px; text-align: center; background: var(--surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cm-cell.hdr { background: var(--surface2); font-weight: 700; color: var(--text2); font-size: 10.5px; }
+.cm-cell.diag { background: var(--ok-bg); font-weight: 700; color: var(--ok); }
+.cm-cell.hot  { background: var(--bad-bg); font-weight: 700; color: var(--bad); }
+.cm-cell.mid  { background: var(--warn-bg); color: var(--warn); }
+
+/* ── 릴리스 단계 ── */
+.flow { display: flex; gap: 0; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+.flow-step {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 16px; border-radius: var(--radius);
+  border: 1.5px solid var(--border); background: var(--surface);
+  min-width: 100px; text-align: center;
+}
+.flow-step.done  { border-color: var(--ok);   background: var(--ok-bg); }
+.flow-step.cur   { border-color: var(--accent); background: var(--accent-bg); }
+.flow-step.wait  { opacity: .5; }
+.flow-step .fs-icon { font-size: 18px; margin-bottom: 3px; }
+.flow-step .fs-label { font-size: 11px; font-weight: 600; color: var(--text2); }
+.flow-step.done  .fs-label { color: var(--ok); }
+.flow-step.cur   .fs-label { color: var(--accent); }
+.flow-arr { color: var(--text3); font-size: 18px; padding: 0 4px; }
+
+/* ── 패널 ── */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
+.panel h3 { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+
+/* ── 2열 ── */
+.two-col { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+@media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ── 버튼 ── */
+.btn { padding: 6px 14px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; }
+.btn:hover { background: var(--surface2); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { opacity: .88; }
+.btn.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+
+/* ── 빈 상태 ── */
+.empty { text-align: center; padding: 36px; color: var(--text3); background: var(--surface2); border-radius: var(--radius); border: 1px dashed var(--border); }
+
+@media (max-width: 600px) {
+  .kpi-row { grid-template-columns: repeat(2,1fr); }
+  .pipe-btn { min-width: 72px; padding: 7px 8px; }
+  .pipe-btn .plabel { font-size: 10px; }
+  .two-col { grid-template-columns: 1fr; }
+}
+</style>
+
+<!-- ── 상단 바 ── -->
+<header class="topbar">
+  <div class="topbar-brand">Healthpiard LFM <span class="v">v4 admin</span></div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-crumb" id="crumb"><b>대시보드</b></div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-user">
+    <span>kim.qa</span>
+    <span class="role">quality_owner</span>
+    <button class="topbar-theme" onclick="toggleTheme()">🌓</button>
+  </div>
+</header>
+
+<!-- ── 파이프라인 바 ── -->
+<nav class="pipebar" id="pipebar">
+  <div class="pipe-stage">
+    <button class="pipe-btn" data-view="ingestion" onclick="go('ingestion')">
+      <span class="picon">📥</span>
+      <span class="plabel">수집</span>
+      <span class="pbadge ok">완료</span>
+    </button>
+  </div>
+  <span class="pipe-arrow">›</span>
+  <div class="pipe-stage">
+    <button class="pipe-btn" data-view="quality" onclick="go('quality')">
+      <span class="picon">🔍</span>
+      <span class="plabel">품질·격리</span>
+      <span class="pbadge warn">3건</span>
+    </button>
+  </div>
+  <span class="pipe-arrow">›</span>
+  <div class="pipe-stage">
+    <button class="pipe-btn" data-view="snapshot" onclick="go('snapshot')">
+      <span class="picon">📸</span>
+      <span class="plabel">스냅샷</span>
+      <span class="pbadge ok">준비</span>
+    </button>
+  </div>
+  <span class="pipe-arrow">›</span>
+  <div class="pipe-stage">
+    <button class="pipe-btn" data-view="training" onclick="go('training')">
+      <span class="picon">🧠</span>
+      <span class="plabel">학습</span>
+      <span class="pbadge run">실행중</span>
+    </button>
+  </div>
+  <span class="pipe-arrow">›</span>
+  <div class="pipe-stage">
+    <button class="pipe-btn" data-view="evaluation" onclick="go('evaluation')">
+      <span class="picon">📊</span>
+      <span class="plabel">평가</span>
+      <span class="pbadge bad">블리-클래스</span>
+    </button>
+  </div>
+  <span class="pipe-arrow">›</span>
+  <div class="pipe-stage">
+    <button class="pipe-btn" data-view="release" onclick="go('release')">
+      <span class="picon">🚀</span>
+      <span class="plabel">릴리스</span>
+      <span class="pbadge warn">승인대기</span>
+    </button>
+  </div>
+  <span class="pipe-arrow">›</span>
+  <div class="pipe-stage">
+    <button class="pipe-btn active" data-view="dashboard" onclick="go('dashboard')">
+      <span class="picon">🏠</span>
+      <span class="plabel">전체현황</span>
+    </button>
+  </div>
+</nav>
+
+<main class="content">
+
+<!-- ══ 대시보드 ══ -->
+<section class="view active" id="view-dashboard">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">지금 해야 할 일</div>
+      <div class="sec-sub">파이프라인 전 단계 중 처리가 필요한 항목입니다.</div>
+    </div>
+    <span class="badge run">2026-12-13 09:30 기준</span>
+  </div>
+
+  <div class="aq-grid">
+    <div class="aq-card urgent">
+      <div class="aq-card-top">
+        <span class="aq-icon">🩸</span>
+        <span class="aq-title">블리-클래스 격리 필요</span>
+        <span class="aq-count bad">2</span>
+      </div>
+      <div class="aq-desc">평가 결과 타 클래스 정확도를 20%p 이상 낮추는 클래스가 발견됐습니다. 릴리스 전 격리 처리가 필요합니다.</div>
+      <button class="aq-action" onclick="go('evaluation')">평가 화면으로 →</button>
+    </div>
+
+    <div class="aq-card warn">
+      <div class="aq-card-top">
+        <span class="aq-icon">🔍</span>
+        <span class="aq-title">품질 판정 대기</span>
+        <span class="aq-count warn">3</span>
+      </div>
+      <div class="aq-desc">Confident Learning이 노이즈로 의심한 이미지입니다. 직접 확인 후 격리 또는 승인해 주세요.</div>
+      <button class="aq-action" onclick="go('quality')">품질 검토하기 →</button>
+    </div>
+
+    <div class="aq-card warn">
+      <div class="aq-card-top">
+        <span class="aq-icon">🚀</span>
+        <span class="aq-title">릴리스 승인 대기</span>
+        <span class="aq-count warn">1</span>
+      </div>
+      <div class="aq-desc">v4.1.0 릴리스 후보가 Gate 통과를 완료했습니다. 최종 승인 또는 반려 처리가 필요합니다.</div>
+      <button class="aq-action" onclick="go('release')">릴리스 검토 →</button>
+    </div>
+
+    <div class="aq-card info">
+      <div class="aq-card-top">
+        <span class="aq-icon">🧠</span>
+        <span class="aq-title">학습 진행 중</span>
+        <span class="aq-count run">1</span>
+      </div>
+      <div class="aq-desc">TRN-20241213-001 — epoch 18/30 진행 중. 완료 예상 약 40분 후.</div>
+      <button class="aq-action ghost" onclick="go('training')">진행 현황 보기</button>
+    </div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">파이프라인 현황</div></div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kl">총 클래스</div><div class="kv">48</div><div class="kd up">▲ 2 (이번 달)</div></div>
+    <div class="kpi"><div class="kl">수집 이미지</div><div class="kv">12,340</div><div class="kd up">▲ 820</div></div>
+    <div class="kpi"><div class="kl">격리 이미지</div><div class="kv">247</div><div class="kd down">▲ 12 신규</div></div>
+    <div class="kpi"><div class="kl">활성 릴리스</div><div class="kv">v4.0.3</div><div class="kd">82.1% 평균 정확도</div></div>
+    <div class="kpi"><div class="kl">TFLite 하락폭</div><div class="kv">1.8%p</div><div class="kd ok">▼ 목표 3%p 이내</div></div>
+    <div class="kpi"><div class="kl">블리-클래스</div><div class="kv" style="color:var(--bad)">2개</div><div class="kd down">처리 필요</div></div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">최근 작업 이력</div></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>시각</th><th>단계</th><th>내용</th><th>처리자</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>09:21</td><td>평가</td><td>TRN-20241213-001 블리-클래스 탐지 완료</td><td>system</td><td><span class="badge bad">조치 필요</span></td></tr>
+        <tr><td>08:55</td><td>학습</td><td>스냅샷 SNP-089 기반 학습 시작</td><td>kim.qa</td><td><span class="badge run">진행중</span></td></tr>
+        <tr><td>08:30</td><td>스냅샷</td><td>SNP-089 생성 완료 (클래스 46개)</td><td>system</td><td><span class="badge ok">완료</span></td></tr>
+        <tr><td>08:15</td><td>품질</td><td>이미지 3건 품질 판정 대기 등록</td><td>system</td><td><span class="badge warn">대기</span></td></tr>
+        <tr><td>07:40</td><td>수집</td><td>배치 ING-20241213-004 접수 완료 (820건)</td><td>system</td><td><span class="badge ok">완료</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ 품질·격리 ══ -->
+<section class="view" id="view-quality">
+  <div class="sec-head">
+    <div><div class="sec-title">품질·격리 관리</div>
+    <div class="sec-sub">노이즈 의심 이미지를 검토하고 격리하거나 승인합니다.</div></div>
+  </div>
+
+  <div class="aq-grid" style="margin-bottom:20px">
+    <div class="aq-card warn">
+      <div class="aq-card-top"><span class="aq-icon">⏳</span><span class="aq-title">판정 대기</span><span class="aq-count warn">3</span></div>
+      <div class="aq-desc">Confident Learning 의심 이미지 — 직접 확인 필요</div>
+    </div>
+    <div class="aq-card bad">
+      <div class="aq-card-top"><span class="aq-icon">🗂️</span><span class="aq-title">격리 보관 중</span><span class="aq-count bad">247</span></div>
+      <div class="aq-desc">격리 저장소 보관 중. 회귀 테스트에 재활용 가능</div>
+    </div>
+    <div class="aq-card ok">
+      <div class="aq-card-top"><span class="aq-icon">✅</span><span class="aq-title">이번 주 처리</span><span class="aq-count ok">38</span></div>
+      <div class="aq-desc">격리 15건, 승인 23건</div>
+    </div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">판정 대기 목록</div></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>이미지 ID</th><th>클래스</th><th>노이즈 점수</th><th>의심 사유</th><th>등록 시각</th><th>처리</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="code">IMG-004821</span></td>
+          <td>삼겹살</td>
+          <td><span class="badge bad">0.87</span></td>
+          <td>오라벨 의심 — 갈비로 오분류 가능성</td>
+          <td>08:15</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn danger" style="font-size:11px;padding:4px 10px">격리</button>
+            <button class="btn" style="font-size:11px;padding:4px 10px">승인</button>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="code">IMG-004822</span></td>
+          <td>삼겹살</td>
+          <td><span class="badge warn">0.72</span></td>
+          <td>저해상도 — 특징 추출 불량</td>
+          <td>08:15</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn danger" style="font-size:11px;padding:4px 10px">격리</button>
+            <button class="btn" style="font-size:11px;padding:4px 10px">승인</button>
+          </td>
+        </tr>
+        <tr>
+          <td><span class="code">IMG-005103</span></td>
+          <td>갈비</td>
+          <td><span class="badge warn">0.68</span></td>
+          <td>배경 혼입 — 비음식 객체 포함</td>
+          <td>08:16</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn danger" style="font-size:11px;padding:4px 10px">격리</button>
+            <button class="btn" style="font-size:11px;padding:4px 10px">승인</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ 스냅샷 ══ -->
+<section class="view" id="view-snapshot">
+  <div class="sec-head">
+    <div><div class="sec-title">스냅샷 관리</div>
+    <div class="sec-sub">학습용 이미지 집합을 버전으로 고정합니다.</div></div>
+    <button class="btn primary">+ 스냅샷 생성</button>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>스냅샷 ID</th><th>클래스 수</th><th>이미지 수</th><th>생성 시각</th><th>학습 연결</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td><span class="code">SNP-089</span></td><td>46</td><td>11,920</td><td>08:30</td><td>TRN-20241213-001</td><td><span class="badge run">학습중</span></td></tr>
+        <tr><td><span class="code">SNP-088</span></td><td>44</td><td>11,100</td><td>12-10 14:20</td><td>TRN-20241210-002</td><td><span class="badge ok">릴리스됨</span></td></tr>
+        <tr><td><span class="code">SNP-087</span></td><td>44</td><td>10,980</td><td>12-08 09:00</td><td>TRN-20241208-001</td><td><span class="badge muted">아카이브</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ 학습 ══ -->
+<section class="view" id="view-training">
+  <div class="sec-head">
+    <div><div class="sec-title">학습 실행</div>
+    <div class="sec-sub">스냅샷을 선택해 학습을 시작하고 진행 상태를 확인합니다.</div></div>
+    <button class="btn primary">+ 학습 시작</button>
+  </div>
+
+  <div class="panel">
+    <h3>🔄 TRN-20241213-001 — 진행 중</h3>
+    <div class="kpi-row" style="margin-bottom:12px">
+      <div class="kpi"><div class="kl">스냅샷</div><div class="kv" style="font-size:14px">SNP-089</div></div>
+      <div class="kpi"><div class="kl">Epoch</div><div class="kv">18 <span style="font-size:14px;color:var(--text3)">/ 30</span></div></div>
+      <div class="kpi"><div class="kl">현재 정확도</div><div class="kv">81.4%</div><div class="kd up">▲ 목표 80%</div></div>
+      <div class="kpi"><div class="kl">예상 완료</div><div class="kv" style="font-size:14px">~40분</div></div>
+    </div>
+    <div style="background:var(--surface2);border-radius:6px;height:8px;overflow:hidden">
+      <div style="background:var(--run);height:100%;width:60%;border-radius:6px;transition:width .3s"></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:5px">epoch 18/30 (60%)</div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">학습 이력</div></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>실행 ID</th><th>스냅샷</th><th>시작</th><th>Keras 정확도</th><th>TFLite 정확도</th><th>하락폭</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td><span class="code">TRN-20241213-001</span></td><td>SNP-089</td><td>08:55</td><td>—</td><td>—</td><td>—</td><td><span class="badge run">진행중</span></td></tr>
+        <tr><td><span class="code">TRN-20241210-002</span></td><td>SNP-088</td><td>12-10</td><td>84.2%</td><td>82.5%</td><td><span class="badge ok">1.7%p</span></td><td><span class="badge ok">완료</span></td></tr>
+        <tr><td><span class="code">TRN-20241208-001</span></td><td>SNP-087</td><td>12-08</td><td>83.1%</td><td>81.4%</td><td><span class="badge ok">1.7%p</span></td><td><span class="badge ok">완료</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ 평가 ══ -->
+<section class="view" id="view-evaluation">
+  <div class="sec-head">
+    <div><div class="sec-title">모델 평가</div>
+    <div class="sec-sub">혼동행렬 · 블리-클래스 탐지 · TFLite 검증 결과입니다.</div></div>
+  </div>
+
+  <div class="aq-grid" style="margin-bottom:20px">
+    <div class="aq-card urgent">
+      <div class="aq-card-top"><span class="aq-icon">🩸</span><span class="aq-title">블리-클래스 탐지됨</span><span class="aq-count bad">2</span></div>
+      <div class="aq-desc"><b>삼겹살</b>이 갈비·제육볶음 정확도를 각 22%p, 18%p 낮추고 있습니다. 격리 처리를 권장합니다.</div>
+      <button class="aq-action">블리-클래스 격리</button>
+    </div>
+    <div class="aq-card ok">
+      <div class="aq-card-top"><span class="aq-icon">📉</span><span class="aq-title">TFLite 하락폭</span><span class="aq-count ok">1.8%p</span></div>
+      <div class="aq-desc">목표 3%p 이내 충족. Keras 84.2% → TFLite 82.4%</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="sec-head"><div class="sec-title">클래스별 정확도 (상위 6개)</div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>클래스</th><th>Precision</th><th>Recall</th><th>F1</th><th>TFLite</th><th>블리</th></tr></thead>
+          <tbody>
+            <tr><td>비빔밥</td><td>94.1%</td><td>92.3%</td><td>93.2%</td><td>92.8%</td><td><span class="badge ok">정상</span></td></tr>
+            <tr><td>된장찌개</td><td>91.5%</td><td>90.1%</td><td>90.8%</td><td>89.9%</td><td><span class="badge ok">정상</span></td></tr>
+            <tr><td>갈비</td><td>72.3%</td><td>68.9%</td><td>70.6%</td><td>71.1%</td><td><span class="badge bad">피해</span></td></tr>
+            <tr><td>삼겹살</td><td>88.4%</td><td>87.0%</td><td>87.7%</td><td>86.9%</td><td><span class="badge bad">블리</span></td></tr>
+            <tr><td>제육볶음</td><td>74.1%</td><td>71.5%</td><td>72.8%</td><td>73.0%</td><td><span class="badge bad">피해</span></td></tr>
+            <tr><td>불고기</td><td>89.2%</td><td>88.5%</td><td>88.8%</td><td>88.0%</td><td><span class="badge ok">정상</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="sec-head"><div class="sec-title">혼동 행렬 (일부)</div></div>
+      <div class="cm-wrap">
+        <div class="cm" style="grid-template-columns: 80px repeat(4,1fr)">
+          <div class="cm-cell hdr">예측↓ / 정답→</div>
+          <div class="cm-cell hdr">비빔밥</div>
+          <div class="cm-cell hdr">갈비</div>
+          <div class="cm-cell hdr">삼겹살</div>
+          <div class="cm-cell hdr">제육볶음</div>
+          <div class="cm-cell hdr">비빔밥</div>
+          <div class="cm-cell diag">92</div>
+          <div class="cm-cell">1</div>
+          <div class="cm-cell">0</div>
+          <div class="cm-cell">2</div>
+          <div class="cm-cell hdr">갈비</div>
+          <div class="cm-cell">3</div>
+          <div class="cm-cell diag">69</div>
+          <div class="cm-cell hot">18</div>
+          <div class="cm-cell mid">7</div>
+          <div class="cm-cell hdr">삼겹살</div>
+          <div class="cm-cell">0</div>
+          <div class="cm-cell mid">5</div>
+          <div class="cm-cell diag">87</div>
+          <div class="cm-cell mid">4</div>
+          <div class="cm-cell hdr">제육볶음</div>
+          <div class="cm-cell">1</div>
+          <div class="cm-cell hot">14</div>
+          <div class="cm-cell mid">9</div>
+          <div class="cm-cell diag">72</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px">🔴 삼겹살이 갈비·제육볶음으로 오분류되는 비율이 높습니다.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 릴리스 ══ -->
+<section class="view" id="view-release">
+  <div class="sec-head">
+    <div><div class="sec-title">릴리스 관리</div>
+    <div class="sec-sub">모델을 현장에 배포합니다. Gate 통과 후 최종 승인이 필요합니다.</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>🚀 v4.1.0 — 승인 대기</h3>
+    <div class="flow">
+      <div class="flow-step done"><div class="fs-icon">✅</div><div class="fs-label">후보 생성</div></div>
+      <span class="flow-arr">→</span>
+      <div class="flow-step done"><div class="fs-icon">✅</div><div class="fs-label">Gate 검사</div></div>
+      <span class="flow-arr">→</span>
+      <div class="flow-step cur"><div class="fs-icon">⏳</div><div class="fs-label">승인</div></div>
+      <span class="flow-arr">→</span>
+      <div class="flow-step wait"><div class="fs-icon">🚀</div><div class="fs-label">활성화</div></div>
+    </div>
+    <div class="kpi-row" style="margin-bottom:16px">
+      <div class="kpi"><div class="kl">학습 실행</div><div class="kv" style="font-size:14px">TRN-20241210-002</div></div>
+      <div class="kpi"><div class="kl">평균 정확도</div><div class="kv">82.5%</div><div class="kd up">▲ 목표 80%</div></div>
+      <div class="kpi"><div class="kl">TFLite 하락폭</div><div class="kv">1.7%p</div><div class="kd ok">▼ 목표 3%p</div></div>
+      <div class="kpi"><div class="kl">블리-클래스</div><div class="kv" style="color:var(--ok)">0개</div><div class="kd ok">이상 없음</div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" onclick="alert('승인 처리됩니다.')">✅ 승인하여 활성화</button>
+      <button class="btn" onclick="alert('반려 처리됩니다.')">❌ 반려</button>
+      <button class="btn ghost" style="color:var(--warn)">⚠️ 예외 처리로 통과</button>
+    </div>
+  </div>
+
+  <div class="sec-head"><div class="sec-title">릴리스 이력</div></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>버전</th><th>활성화 일시</th><th>평균 정확도</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td>v4.1.0</td><td>—</td><td>82.5%</td><td><span class="badge warn">승인대기</span></td></tr>
+        <tr><td>v4.0.3</td><td>12-10 15:30</td><td>82.1%</td><td><span class="badge ok">활성</span></td></tr>
+        <tr><td>v4.0.2</td><td>12-05 11:00</td><td>80.9%</td><td><span class="badge muted">Deprecated</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ 수집 ══ -->
+<section class="view" id="view-ingestion">
+  <div class="sec-head">
+    <div><div class="sec-title">데이터 수집</div>
+    <div class="sec-sub">이미지 배치를 가져오고 접수 현황을 확인합니다.</div></div>
+    <button class="btn primary">+ 배치 가져오기</button>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kl">오늘 접수</div><div class="kv">820</div><div class="kd up">▲ 정상</div></div>
+    <div class="kpi"><div class="kl">중복 제외</div><div class="kv">12</div><div class="kd">자동 처리</div></div>
+    <div class="kpi"><div class="kl">거부</div><div class="kv">0</div><div class="kd ok">이상 없음</div></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>배치 ID</th><th>출처</th><th>접수 건수</th><th>중복</th><th>거부</th><th>시각</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td><span class="code">ING-20241213-004</span></td><td>수동 업로드</td><td>820</td><td>12</td><td>0</td><td>07:40</td><td><span class="badge ok">완료</span></td></tr>
+        <tr><td><span class="code">ING-20241212-003</span></td><td>USDA</td><td>340</td><td>5</td><td>2</td><td>12-12</td><td><span class="badge ok">완료</span></td></tr>
+        <tr><td><span class="code">ING-20241211-002</span></td><td>현장 피드백</td><td>58</td><td>0</td><td>0</td><td>12-11</td><td><span class="badge ok">완료</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<script>
+function go(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.pipe-btn').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('view-' + view);
+  if (el) el.classList.add('active');
+  const btn = document.querySelector(`.pipe-btn[data-view="${view}"]`);
+  if (btn) btn.classList.add('active');
+
+  const labels = {
+    dashboard:'전체 현황', ingestion:'데이터 수집', quality:'품질·격리',
+    snapshot:'스냅샷', training:'학습', evaluation:'평가', release:'릴리스'
+  };
+  document.getElementById('crumb').innerHTML = `<b>${labels[view]||view}</b>`;
+  location.hash = view;
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const cur = root.getAttribute('data-theme');
+  root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+}
+
+// 초기 라우팅
+const h = location.hash.replace('#','');
+go(['ingestion','quality','snapshot','training','evaluation','release','dashboard'].includes(h) ? h : 'dashboard');
+</script>

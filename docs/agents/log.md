@@ -102,3 +102,20 @@
 - [2026-12-04 KST] [Phase 2 / Gate 2] 산출물 3종 완성 | 상태: 사용자 승인 요청 | 산출물: `docs/산출물/phase2/01_아키텍처_정의서.md`, `02_프로세스별_인터페이스_정의서.csv`, `03_어드민서버_메뉴_기능_목록.csv`
 - [2026-12-09 KST] [Phase 2 / Gate 2] ✅ **사용자 승인** | Phase 2 최종본 확정 (아키텍처 정의서 + 인터페이스 138건 + 메뉴 97건) | 보조 자료: `docs/산출물/phase2/04_어드민_화면시안_템플릿.html` | 다음: Cycle 6 세부(담당·범위·일정) 결정
 - [2026-12-09 KST] [Phase 3 / Cycle 6 - 세부 결정] ✅ **사용자 승인 (추천대로)** | 담당 ① Claude 설계 + Codex 실행 / 범위 ② 3조각 + 단위 테스트 / 일정 ② 3~5일 | 대상: GoldenManifestReader·InferenceAdapter·Keras→TFLite 변환 | 다음: 쟁점-C6-01 다각도 분석
+
+- [2026-12-13 09:21 KST] [Phase 1 / 아키텍처 초안] Codex 작성. 소스 기준 fc66588. 아키텍처정의서 12장 890줄, 등록 라우트 21개, 소스 줄 참조 91건, P1~P8 추적을 확인함. D-01~D-09 draw.io 원본의 XML·연결선·콜아웃을 확인함. `docs/design/architecture/01_초안_codex.md`에 작성 체크리스트 기록. Windows AppContainer의 읽기 제한으로 PNG 내보내기 미확인, 독립 검토·PDF·Gate 1은 대기.
+
+
+### [Phase 1 / Cycle 1] Author: Codex
+
+작업: 아키텍처정의서 초안 작성
+완료시각: 2026-12-13 09:26 KST
+앞선 09:21 기록의 PNG 차단은 draw.io 웹 렌더러를 이용한 PNG 9개 확인으로 해소했습니다.
+
+산출물:
+
+- docs/design/architecture/아키텍처정의서.md
+- docs/design/architecture/01_초안_codex.md
+- docs/design/diagrams/ — D-01~D-09 drawio + PNG
+
+다음 단계: Claude 검토 (02_검토_claude.md)
