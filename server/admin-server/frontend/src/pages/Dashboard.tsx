@@ -25,6 +25,7 @@ export default function Dashboard() {
 
   if (loading) return <LoadingSpinner />;
   if (err) return <ErrorMessage message={`대시보드 로드 실패: ${err}`} />;
+  if (!data) return null;
 
   return (
     <>
