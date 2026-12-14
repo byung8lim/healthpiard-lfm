@@ -6,6 +6,8 @@ import { classesApi } from '../api/classes';
 
 export default function ImageImport() {
   const [classes, setClasses] = useState<any[]>([]);
+  const [classesLoading, setClassesLoading] = useState(true);
+  const [classesErr, setClassesErr] = useState('');
   const [classVersionId, setClassVersionId] = useState('');
   const [files, setFiles] = useState<FileList | null>(null);
   const [result, setResult] = useState<any>(null);
@@ -13,7 +15,10 @@ export default function ImageImport() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    classesApi.list().then((d: any) => setClasses(d.items ?? [])).catch(() => {});
+    classesApi.list()
+      .then((d: any) => setClasses(d.items ?? []))
+      .catch((e: Error) => setClassesErr(e.message))
+      .finally(() => setClassesLoading(false));
   }, []);
 
   async function submit() {

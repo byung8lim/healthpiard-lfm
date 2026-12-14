@@ -1,40 +1,44 @@
-import { useEffect, useState } from 'react';
-import Panel from '../components/common/Panel';
+﻿import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ErrorMessage from '../components/common/ErrorMessage';
+import Pagination from '../components/common/Pagination';
+import ImagePreview from '../components/common/ImagePreview';
+import StatusBadge from '../components/common/StatusBadge';
 import { imagesApi } from '../api/images';
 
 export default function QualityList() {
   const [items, setItems] = useState<any[]>([]);
-  const [err, setErr] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [total, setTotal] = useState(0);
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  useEffect(()=>{ imagesApi.qualityList().then((d:any)=>{ setItems(Array.isArray(d)?d:d?.items??[]); setLoading(false); }).catch((e:Error)=>{ setErr(e.message); setLoading(false); }); },[]);
-  if (loading) return <LoadingSpinner />;
-  if (err) return <ErrorMessage message={err} />;
-  return (
-    <>
-      <h1 style={{marginTop:0}}>품질 검정 목록</h1>
-      <Panel title="">
-        <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
-          <thead><tr style={{background:'#f8fafc'}}>
-            <th style={{textAlign:'left',padding:'8px 12px'}}>이미지 ID</th>
-            <th style={{textAlign:'left',padding:'8px 12px'}}>클래스</th>
-            <th style={{textAlign:'left',padding:'8px 12px'}}>노이즈 점수</th>
-            <th style={{textAlign:'left',padding:'8px 12px'}}>상태</th>
-          </tr></thead>
-          <tbody>
-            {items.map((r:any,i:number)=>(
-              <tr key={i} style={{borderTop:'1px solid #e1e6ef'}}>
-                <td style={{padding:'8px 12px',fontFamily:'monospace',fontSize:12}}>{r.image_id?.slice(0,8)}…</td>
-                <td style={{padding:'8px 12px'}}>{r.label ?? '—'}</td>
-                <td style={{padding:'8px 12px'}}>{r.noise_score?.toFixed(3) ?? '—'}</td>
-                <td style={{padding:'8px 12px'}}>{r.state ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {items.length === 0 && <p style={{color:'#64748b',padding:12}}>품질 검정 항목이 없습니다.</p>}
-      </Panel>
-    </>
-  );
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    setError('');
+    imagesApi.qualityList({ decision: 'review', page: String(page), page_size: String(pageSize) })
+      .then((data: any) => {
+        if (current) {
+          setItems(data.items ?? []);
+          setTotal(data.total ?? 0);
+        }
+      }).catch((e: Error) => { if (current) setError(e.message); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [page, pageSize]);
+  return <>
+    <h1>품질 판정 목록</h1>
+    <p className="notice">판정 대기 이미지 {total}건</p>
+    {error && <ErrorMessage message={error} />}
+    {loading ? <LoadingSpinner /> : <div className="image-grid">{items.map(item =>
+      <Link className="image-card" to={'/images/' + item.image_id} key={item.quality_id}>
+        <ImagePreview id={item.image_id} alt={item.class_name ?? '판정 대기 이미지'} />
+        <div className="card-caption"><span>{item.class_name ?? '미할당'}</span><StatusBadge status={item.decision} /></div>
+      </Link>
+    )}</div>}
+    {!loading && !error && !items.length && <p>판정 대기 이미지가 없습니다.</p>}
+    <Pagination page={page} total={total} pageSize={pageSize} onPage={setPage} onPageSize={setPageSize} />
+  </>;
 }
