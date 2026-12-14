@@ -2,6 +2,7 @@
 from fastapi import APIRouter, HTTPException, Request, Depends
 from pydantic import BaseModel
 from app.api.middleware.auth import principal
+from app.api.middleware.capability import capability_principal, require_capability
 from app.field_feedback import service
 from app.field_feedback.feedback_loop import FeedbackLoopService
 router = APIRouter(prefix="/admin-api/field-feedback")
@@ -21,11 +22,13 @@ def full_view(event_id: str, request: Request, actor: str = Depends(principal)):
     except PermissionError as exc: raise HTTPException(403, str(exc)) from exc
     except ValueError as exc: raise HTTPException(404, str(exc)) from exc
 @router.post("/{event_id}/blind-verifications")
-def blind_verification(event_id: str, body: VerificationBody, request: Request, actor: str = Depends(principal)):
+def blind_verification(event_id: str, body: VerificationBody, request: Request, actor: str = Depends(capability_principal)):
+    require_capability(actor, "feedback:write", request.app.state.services)
     try: return {"verification_id": service.submit_blind_verification(request.app.state.services["session"], event_id, actor, body.verified_class, body.decision)}
     except ValueError as exc: raise HTTPException(400, str(exc)) from exc
 @router.post("/{event_id}/retraining-candidates", status_code=201)
-def retraining_candidate(event_id:str,body:RetrainingCandidateBody,request:Request,actor:str=Depends(principal)):
+def retraining_candidate(event_id:str,body:RetrainingCandidateBody,request:Request,actor:str=Depends(capability_principal)):
+    require_capability(actor, "feedback:write", request.app.state.services)
     try:
         result=FeedbackLoopService(request.app.state.services["session"],request.app.state.services.get("storage")).convert_to_loading_candidate(event_id,body.target_class_id,body.approval_event_id)
         return result

@@ -2,9 +2,17 @@
 from fastapi import FastAPI
 from app.api.middleware.rate_limit import RateLimitMiddleware
 from app.api.middleware.cors import configure_cors
+from app.auth.capability_resolver import capability_resolver
 
 app = FastAPI(title="Healthpiard LFM API", version="4.0.0")
-app.state.services = {}
+
+
+def resolve_capability(operator_id, capability, scope=None):
+    session = app.state.services.get("session")
+    return session is not None and capability_resolver(session)(operator_id, capability, scope)
+
+
+app.state.services = {"capability_resolver": resolve_capability}
 app.add_middleware(RateLimitMiddleware)
 configure_cors(app)
 
