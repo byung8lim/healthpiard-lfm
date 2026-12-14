@@ -1,84 +1,100 @@
-﻿import { useEffect, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
-import Panel from '../components/common/Panel';
-import LoadingSpinner from '../components/common/LoadingSpinner';
-import ErrorMessage from '../components/common/ErrorMessage';
+import { useApi, useInterval } from '../components/common/hooks';
 import StatusBadge from '../components/common/StatusBadge';
-import { shortDate } from '../components/common/format';
-import { operatorsApi } from '../api/operators';
+import { useNavigate } from 'react-router-dom';
 
 interface Summary {
-  action_items?: { kind: string; count: number; description?: string }[];
-  class_count?: number;
-  active_class_count?: number;
-  image_count?: number;
-  isolated_image_count?: number;
-  active_release?: { version?: string; release_id?: string };
-  tflite_drop?: number;
-  bleed_count?: number;
-  recent_events?: { occurred_at: string; description: string; stage?: string; actor?: string; status?: string }[];
+  active_class_count: number;
+  latest_model_accuracy: number | null;
+  latest_release_version: string | null;
+  latest_release_status: string | null;
+  pipeline_steps: { step: string; status: string; started_at: string | null }[];
+  recent_events: { occurred_at: string; message: string }[];
 }
 
-const actions: Record<string, { title: string; description: string; link: string; color: string }> = {
-  bleed: { title: '블리-클래스 격리', description: '감지된 블리-클래스를 검토합니다.', link: '/evaluations', color: '#e53e3e' },
-  quality: { title: '품질 판정 대기', description: '검토가 필요한 이미지를 확인합니다.', link: '/quality', color: '#b56805' },
-  release: { title: '릴리스 승인 대기', description: '릴리스 후보의 품질 기준을 확인합니다.', link: '/releases', color: '#b56805' },
-  training: { title: '학습 진행 중', description: '실행 중인 학습의 진행 상태를 확인합니다.', link: '/training', color: '#3182ce' },
+const STEP_LABEL: Record<string, string> = {
+  image_loading: '이미지 로딩', snapshot: '스냅샷 생성', training: '학습 실행',
+  evaluation: '평가', release: '릴리스',
 };
 
 export default function Dashboard() {
-  const [data, setData] = useState<Summary>();
-  const [error, setError] = useState('');
-  useEffect(() => {
-    let current = true;
-    operatorsApi.dashboard().then(value => { if (current) setData(value as Summary); })
-      .catch((e: Error) => { if (current) setError(e.message); });
-    return () => { current = false; };
-  }, []);
-  if (error) return <ErrorMessage message={error} />;
-  if (!data) return <LoadingSpinner />;
+  const { data, error, reload } = useApi<Summary>('/api/v1/dashboard/summary');
+  const nav = useNavigate();
+  useInterval(reload, 30000);
 
-  const kpis = [
-    ['총 클래스', data.class_count, data.active_class_count == null ? '' : '활성 ' + data.active_class_count + '개'],
-    ['수집 이미지', data.image_count, '등록된 이미지'],
-    ['격리 이미지', data.isolated_image_count, '현재 격리 중'],
-    ['활성 릴리스', data.active_release?.version ?? data.active_release?.release_id?.slice(0, 8), '현재 배포'],
-    ['TFLite 하락', data.tflite_drop == null ? null : (100 * data.tflite_drop).toFixed(1) + '%p', '기본 목표 3%p 이내'],
-    ['블리-클래스', data.bleed_count, '검토 대기'],
-  ] as const;
-  const actionItems = (data.action_items ?? []).filter(item => Object.hasOwn(actions, item.kind));
+  function fmt(dt: string | null) {
+    if (!dt) return '—';
+    const d = new Date(dt);
+    return `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
 
-  return <>
-    <h1>대시보드</h1>
-    {!!actionItems.length && <section>
-      <h2>지금 해야 할 일</h2>
-      <div className="action-grid">{actionItems.map(item => {
-        const action = actions[item.kind];
-        return <article key={item.kind} className="action-card" style={{ '--action-color': action.color } as CSSProperties}>
-          <div className="card-caption"><h3>{action.title}</h3><strong>{item.count}</strong></div>
-          <p>{item.description ?? action.description}</p>
-          <Link className="button-link" to={action.link}>처리하기 &gt;</Link>
-        </article>;
-      })}</div>
-    </section>}
-    <section>
-      <h2>파이프라인 현황</h2>
-      <div className="kpi-grid">{kpis.map(([label, value, note]) => <div className="kpi-card" key={label}>
-        <div>{label}</div><strong>{value?.toLocaleString('ko-KR') ?? '—'}</strong><small>{note}</small>
-      </div>)}</div>
-    </section>
-    <section>
-      <h2>최근 작업 이력</h2>
-      <Panel title="">
-        <table className="data-table">
-          <thead><tr>{['시각', '단계', '내용', '처리자', '결과'].map(label => <th key={label}>{label}</th>)}</tr></thead>
-          <tbody>{(data.recent_events ?? []).slice(0, 10).map((event, i) => <tr key={i}>
-            <td>{shortDate(event.occurred_at)}</td><td>{event.stage ?? '—'}</td>
-            <td>{event.description}</td><td>{event.actor ?? '—'}</td><td><StatusBadge status={event.status} /></td>
-          </tr>)}</tbody>
-        </table>
-        {!data.recent_events?.length && <p>최근 작업 이력이 없습니다.</p>}
-      </Panel>
-    </section>
-  </>;
+  return (
+    <>
+      {error && (
+        <div className="error-toast">
+          현황을 불러오지 못했습니다.
+          <button onClick={reload}>재시도</button>
+        </div>
+      )}
+
+      {/* KPI 타일 */}
+      <div className="kpi-grid">
+        <div className="kpi-tile">
+          <div className="label">활성 클래스</div>
+          <div className="value">{data?.active_class_count ?? '—'} 개</div>
+        </div>
+        <div className="kpi-tile">
+          <div className="label">최신 모델 정확도</div>
+          <div className="value">
+            {data?.latest_model_accuracy != null ? `${(data.latest_model_accuracy * 100).toFixed(1)}%` : '—'}
+          </div>
+        </div>
+        <div className="kpi-tile">
+          <div className="label">릴리스 상태</div>
+          <div className="value" style={{ fontSize: 18 }}>
+            {data?.latest_release_version ?? '—'}
+          </div>
+          {data?.latest_release_status && (
+            <div className="sub"><StatusBadge status={data.latest_release_status} /></div>
+          )}
+        </div>
+      </div>
+
+      {/* 파이프라인 현황 */}
+      <div className="card">
+        <h2>학습 파이프라인 현황</h2>
+        <div className="tbl-wrap">
+          <table className="step-table">
+            <thead><tr><th>단계</th><th>상태</th><th>시작</th></tr></thead>
+            <tbody>
+              {(data?.pipeline_steps ?? []).map((s, i) => (
+                <tr key={i}>
+                  <td>{STEP_LABEL[s.step] ?? s.step}</td>
+                  <td><StatusBadge status={s.status} /></td>
+                  <td>{fmt(s.started_at)}</td>
+                </tr>
+              ))}
+              {!data && <tr><td colSpan={3} style={{ textAlign: 'center', color: '#64748b', padding: 20 }}>데이터가 없습니다.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 최근 이벤트 */}
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <h2 style={{ marginBottom: 0 }}>최근 이벤트</h2>
+          <button className="btn-secondary" style={{ fontSize: 12 }} onClick={() => nav('/cycles')}>전체 보기 →</button>
+        </div>
+        <div className="timeline">
+          {(data?.recent_events ?? []).slice(0, 10).map((e, i) => (
+            <div key={i} className="timeline-item">
+              <span className="ts">{fmt(e.occurred_at)}</span>
+              <span className="msg">{e.message}</span>
+            </div>
+          ))}
+          {!data?.recent_events?.length && <p className="empty-state">데이터가 없습니다.</p>}
+        </div>
+      </div>
+    </>
+  );
 }

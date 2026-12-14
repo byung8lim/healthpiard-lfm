@@ -1,30 +1,12 @@
-const green = '#2d7a4f';
-const amber = '#d69e2e';
-const red = '#e53e3e';
-const blue = '#3182ce';
-const gray = '#718096';
-
-const STATUS_MAP: Record<string, [string, string]> = {
-  draft: ['임시', amber], active: ['활성', green], retired: ['비활성', gray],
-  pending: ['대기중', amber], queued: ['대기중', amber], running: ['실행중', blue],
-  done: ['완료', green], complete: ['완료', green], completed: ['완료', green],
-  failed: ['실패', red], error: ['오류', red], pass: ['통과', green], fail: ['미달', red],
-  bleed: ['블리클래스', red], isolated: ['격리됨', red], approved: ['승인대기', amber],
-  released: ['배포중', blue], restored: ['복원됨', green], ready: ['준비', green],
-  succeeded: ['??', green], evaluated: ['?? ??', green], accepted: ['??', green],
-  review: ['?? ??', amber], isolate: ['???', red], rejected: ['??', red],
-  held: ['???', red], reviewed: ['?? ??', green], candidate: ['????', amber],
-  blocked: ['??', red], deprecated: ['?? ??', gray], revoked: ['??', gray],
-  cancelled: ['취소', gray], paused: ['일시정지', gray], hold: ['보류', amber],
+const MAP: Record<string, [string, string]> = {
+  active: ['badge-ok', '활성'], succeeded: ['badge-ok', '완료'], done: ['badge-ok', '완료'],
+  approved: ['badge-ok', '승인'], released: ['badge-ok', '릴리스됨'], healthy: ['badge-ok', '정상'],
+  failed: ['badge-err', '실패'], bleed: ['badge-err', '블리클래스'], rejected: ['badge-err', '거부'],
+  pending: ['badge-warn', '대기중'], draft: ['badge-warn', '임시'], warning: ['badge-warn', '경고'],
+  retired: ['badge-gray', '비활성'], inactive: ['badge-gray', '비활성'],
+  running: ['badge-info', '실행중'], evaluating: ['badge-info', '평가중'],
 };
-
-export function statusLabel(status?: string | null) {
-  return STATUS_MAP[status?.toLowerCase() ?? '']?.[0] ?? '—';
-}
-
-export default function StatusBadge({ status }: { status?: string | null }) {
-  const color = STATUS_MAP[status?.toLowerCase() ?? '']?.[1] ?? gray;
-  return <span className="status-badge" style={{ color, backgroundColor: color + '26' }}>
-    {statusLabel(status)}
-  </span>;
+export default function StatusBadge({ status }: { status: string }) {
+  const [cls, label] = MAP[status] ?? ['badge-gray', status];
+  return <span className={`badge ${cls}`}>{label}</span>;
 }

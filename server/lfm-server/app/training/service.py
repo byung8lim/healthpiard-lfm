@@ -1,4 +1,4 @@
-"""학습 실행 생성·계보 트리거; Phase 2 §2.5/§3.3/§4.8/§9.1·§9.7, P2/P4/P5/P8."""
+﻿"""학습 실행 생성·계보 트리거; Phase 2 §2.5/§3.3/§4.8/§9.1·§9.7, P2/P4/P5/P8."""
 import json
 from datetime import datetime,timezone
 from uuid import uuid4

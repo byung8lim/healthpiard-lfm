@@ -45,3 +45,13 @@ CYCLE2_DOMAIN_KEYS = [
     {"namespace": "release", "key_name": "min_top1", "type": "float", "default": 0.80, "range": [0.0, 1.0]},
     {"namespace": "release", "key_name": "min_top3", "type": "float", "default": 0.70, "range": [0.0, 1.0]},
 ]
+
+CYCLE6_WORKER_KEYS = [
+    {"namespace": "evaluation", "key_name": "confidence_threshold", "type": "float", "default": None, "nullable": True, "range": [0.0, 1.0]},
+    # v3 app/trainer/core.py:170,174; Cycle 6 A1 runtime configuration.
+    {"namespace": "train", "key_name": "epochs", "type": "int", "default": 30, "range": [1, 500]},
+    {"namespace": "train", "key_name": "learning_rate", "type": "float", "default": 0.001, "range": [0.0, 0.01]},
+    {"namespace": "evaluation", "key_name": "min_top1_agreement", "type": "float", "default": 0.70, "range": [0.0, 1.0]},
+    {"namespace": "evaluation", "key_name": "min_accuracy", "type": "float", "default": 0.70, "range": [0.0, 1.0]},
+    {"namespace": "evaluation", "key_name": "min_top3", "type": "float", "default": 0.70, "range": [0.0, 1.0]},
+]

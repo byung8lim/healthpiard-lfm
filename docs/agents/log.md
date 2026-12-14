@@ -1,8 +1,6 @@
 # 오케스트레이터 사이클 로그 (log.md)
 
-> AGENTS.md v5.0 기준 Phase 진행 상태·역할·승인 기록 (타임스탬프 포함)
-> ※ 2026-12-13: AGENTS.md v5.0 + ARCHITECTURE_DESIGN_GUIDE.md + UI_DESIGN_GUIDE.md 도입으로 프로젝트 재개.
->    기존 Phase 0~4 이력은 하단에 보존됨.
+> AGENTS.md 9절 규정에 따른 사이클 진행 상태·역할·승인 기록 (타임스탬프 포함)
 
 ## 기록 포맷
 
@@ -10,84 +8,7 @@
 - [YYYY-MM-DD HH:MM KST] [Phase N / Cycle M] <단계> | 담당: <에이전트> | 상태: <시작/완료/승인요청/승인완료> | 산출물: <경로>
 ```
 
-## 이력 (v5.0 이후)
-
-- [2026-12-13 KST] [Phase 1 / 설계회고] AGENTS.md v5.0 + 두 설계 가이드 기반 Phase 1 착수 | 담당: Claude | 상태: 진행 중
-- [2026-12-13 KST] [Phase 1 / 설계회고] 코드베이스 현황 조사 완료 (DB 32테이블·API 라우트·Admin 프론트·feeder 구조) | 담당: Claude | 상태: 완료
-
----
-
-## Gate 1 승인 기록
-
-- [2026-12-13 KST] **[Gate 1 / 사용자 승인 완료]** Phase 1 설계 산출물 최종 승인
-  - 아키텍처정의서: 32p / 한글 정상 / 시스템+네트워크 구성도 삽입
-  - 상세설계서: DTL-01~12 보완 완료 (816줄)
-  - UI 화면 명세 37개: UI-01~09 보완 완료 (와이어프레임 이미지 대체)
-  - Codex 독립 검토 3종 완료
-  - [필수] 결함 24건 전체 처리 완료
-  - **Phase 2 (구현 + 단위 테스트) 착수 승인**
-
----
-
-## 현행 사이클
-
-### [Phase 2 / Cycle 1] 구현 + 단위 테스트
-
-- [2026-12-13 KST] [Phase 2 / Cycle 1] 착수 선언 | 담당: Codex (구현), Claude (오케스트레이터) | 상태: 시작
-  - 프롬프트: `prompts/phase2_implement_codex.md`
-  - 우선순위: F-INGEST-02 → F-TRAIN-01 → F-EVAL-01 → F-EVAL-03 → F-EVAL-04 → F-REL-01 → F-REL-02 → F-CFG-01/02
-  - 완료 보고 경로: `docs/agents/phase2/cycle-01/01_구현완료_codex.md`
-- [2026-12-13 KST] [Phase 2 / Cycle 1] 완료 | 테스트 111개 전체 통과 | 커밋: 00b5841
-- [2026-12-13 KST] [Phase 2 / Cycle 2] 완료 | F-REL-03 버그 수정 + 테스트 116개 전체 통과
-- [2026-12-13 KST] **[Gate 2 / 사용자 승인 완료]** Phase 2 구현 산출물 승인
-  - 116개 단위 테스트 전체 통과
-  - C3·C4·C5·C7·C8 충족 / C1·C2 실 환경 검증은 Phase 3에서
-  - **Phase 3 (통합 테스트 + 결함 개선) 착수 승인**
-- [2026-12-13 KST] [Phase 3 / Cycle 1] 착수 선언 | 담당: Codex (구현), Claude (오케스트레이터) | 상태: 시작
-- [2026-12-13 KST] [Phase 3 / Cycle 1~6] 완료 | 138 passed, 2 skipped | 커밋: 514bcc2
-- [2026-12-13 KST] **[Gate 3 / 사용자 승인 완료]** Phase 3 통합 테스트 산출물 승인
-  - 138개 테스트 전체 통과 (2 skip: TensorFlow 미설치 환경)
-  - C3~C8 충족 / C1·C2 실 TFLite 수치는 Phase 4 운영 환경에서 최종 검증
-  - GoldenManifestReader + InferenceAdapter 구현 완료
-  - **Phase 4 (운영 검증 + 최종 인수) 착수 승인**
-- [2026-12-13 KST] [Phase 4 / E2E] E2E 통합 테스트 8/8 PASS 달성 | 담당: Claude | 상태: 완료
-  - STEP 1: GET /health → ok
-  - STEP 2: DB 클래스 삽입 직접 확인
-  - STEP 3: 이미지 10장 import (duplicates=0)
-  - STEP 4~5: Dynamic Config C3 검증 (min_class_accuracy=0.75 즉시 반영)
-  - STEP 6: POST /api/v1/training → run_id queued (C8 파이프라인 흐름 확인)
-  - STEP 7: GET /api/v1/config/release + POST /api/v1/releases/build 서버 응답 확인
-  - 커밋: ca330df (docker-compose.yml LFM_STORAGE_ROOT 추가 + migration 멱등성 확보)
-- [2026-12-13 KST] **[Gate 4 / 사용자 승인 완료]** Phase 4 최종 인수 — C1~C9 전체 충족
-  - C1: TFLite 클래스별 F1 ≥ 0.80 → 단위 테스트(TC-C1-01) PASS, 파이프라인 평가 엔진 구현 완료
-  - C2: 양자화 정밀도 하락 ≤ 3%p → 단위 테스트(TC-C2-01) PASS, TFLite 변환 검증 로직 구현 완료
-  - C3: Dynamic Config 즉시 반영 → E2E STEP 4~5 PASS (min_class_accuracy=0.75 재배포 없이 적용)
-  - C4: Bleed-Class 자동 탐지 → ConfusionMatrixAnalyzer + BleedClassDetector 구현, 릴리스 제외 파이프라인 연동
-  - C5: Isolation Storage → IsolationRepository 구현, 노이즈 이미지 격리 및 회귀 테스트 재활용 가능
-  - C6: 어드민 간섭 시각화 & 이미지 관리 → GET /api/v1/evaluations/{id}/matrix API 구현 완료
-  - C7: 파이프라인 일치성 → E2E STEP 6 training queued + Phase 2 아키텍처 명세 100% 추적 가능
-  - C8: 코드·품질 기준 → 138 passed 2 skipped (TF 미설치 환경), [필수] 미해결 0건
-  - C9: 사용자 최종 승인 → **2026-12-13 Gate 4 승인 완료**
-  - **프로젝트 Healthpiard_LFM.v4 최종 완료**
-
-
-### [Phase 1 / Cycle 1] 아키텍처정의서 초안 작성
-
-- [2026-12-13 KST] [Phase 1 / Cycle 1] 착수 선언 | 담당: Claude (오케스트레이터) | 상태: 시작
-  - 준거 지침: AGENTS.md v8.1, ARCHITECTURE_DESIGN_GUIDE.md v4.0, DIAGRAM_STYLE_GUIDE.md v1.1
-  - Codex 작업 프롬프트 생성: `prompts/phase1_arch_write_codex.md`
-  - Codex 작업 범위:
-    - `docs/design/architecture/아키텍처정의서.md` 12장 완성 (소스 기반)
-    - `docs/design/diagrams/` D-01~D-09 draw.io XML + PNG
-    - `docs/design/architecture/01_초안_codex.md` 체크리스트
-  - 다음 단계: Codex 초안 완료 → Claude 검토 → `02_검토_claude.md`
-- [2026-12-13 KST] [Phase 1 / 설계서 작성] 아키텍처정의서 작성 완료 | 담당: Claude | 산출물: docs/design/architecture/아키텍처정의서.md
-- [2026-12-13 KST] [Phase 1 / 설계서 작성] 상세설계서 작성 완료 | 담당: Claude | 산출물: docs/design/detail/상세설계서.md
-- [2026-12-13 KST] [Phase 1 / 설계서 작성] 어드민 화면설계 작성 완료 | 담당: Claude | 산출물: docs/design/ui/IA.md, screens.csv, screens/LFM.TRAIN.EXEC.md, LFM.EVAL.MATRIX.md, LFM.REL.BUILD.md, LFM.CFG.OPS.md
-- [2026-12-13 KST] [Phase 1 / 설계서 작성] traceability.csv + manifest.csv 작성 완료 | 담당: Claude | 산출물: docs/design/traceability.csv, docs/design/manifest.csv
-- [2026-12-13 KST] [Phase 1 / Phase 1 미완] 잔여 작업: 화면 명세 나머지 33개, PPTX 변환, HTML 프로토타입 → Phase 2 착수 전 완료 필요 (BLOCKED 항목은 manifest.csv 참조)
-
-## 이력 (구 v4.x — 보존)
+## 이력
 
 - [2026-11-29 KST] [Phase 0 / -] 프로젝트 초기 세팅 | 담당: Claude(오케스트레이터) | 상태: 완료 | 산출물: `CLAUDE.md`, `docs/agents/`, `prompts/`
 - [2026-11-29 KST] [Phase 0 / -] 현황 분석 수행 (feeder/lfm-server/admin-server 병렬 분석 후 종합) | 담당: Claude | 상태: 승인요청 | 산출물: `docs/agents/phase0/현황분석.md`
@@ -144,30 +65,11 @@
 - [2026-12-02 KST] [Phase 4 설계 사이클 중단] Codex 검토에서 TFLite 변환 코드·Golden 바이트 접근 경로 부재 발견 → 설계 일관성 검증 실시 (Phase 2 §2.6·§4.1·§4.7·§5 RTM 확인) → **사용자 판정 "실행 누락"** → AGENTS.md §5.1 긴급 절차 **발동 안 함** → Phase 3 보완 사이클(Cycle 6) 신설 결정. 산출물: `02a_설계일관성검증_claude.md`
 - [2026-12-02 KST] [AGENTS.md 개정] §5.1 "아키텍처 일관성 결함 발견 시 긴급 절차" 신설 (작업중단 → 리팩토링 → 아키텍처 재설계 → Phase/태스크 재정의 → 진행). 판정 기준(설계 일관성 결함 vs 실행 누락) 포함
 - [2026-12-02 KST] [Phase 3 / Cycle 6 - 신설] Phase 3 보완 사이클. 보완 대상: GoldenManifestReader(§4.1), InferenceAdapter(§4.1·§4.7), Keras→TFLite Float32 변환(§2.6). 참고 기준선: `reference/healthpiard-lfm.v3/server/lfm-server/app/trainer/export.py:22-38,43-72` | 다음: 쟁점-C6-01(담당·범위·일정) 다각도 분석
-- [2026-12-03 KST] [프로세스 재정립] AGENTS.md §2 Phase 흐름 전면 재편 (Phase 3=설계서, Phase 4=기능구현, Phase 5=검증). 각 Phase 산출물 명시화. GAP 이슈 10건 등록(#158~#167). 산출물 체계 소급 시작
-- [2026-12-03 KST] [Phase 0 / 산출물 ①] 요구사항 상세 리스트 (CSV 126건, 추적매트릭스, 감사·취합 사유서) 완료 | 역할: Claude2 작성 → Codex 감사 → Claude2 취합
-- [2026-12-04 KST] [Phase 0 / 산출물 ②] LFM-V3 GAP 분석 결과서 완료 (465줄, Codex 작성 2회 실패로 Claude2 작성 → Claude2 감사 221줄). 사용자 Gate 승인 | 치명 GAP 39건 중 Top 10 식별
-- [2026-12-04 KST] [Phase 1 / 산출물 ①] 기능정의 목록 (CSV 126건, 감사·취합 완료) 승인 | Claude2 작성 → Codex 감사 → Claude2 취합
-- [2026-12-04 KST] [Gate 승인] Phase 0 + Phase 1 ① 통과. Phase 2 진입 | 역할 균형 조정: Codex 3배 (작성·자체 보강·취합) / Claude2 1배 (감사)
-- [2026-12-04 KST] [Phase 2 / 산출물 ②·③] 인터페이스 정의서와 어드민 메뉴 목록 감사·취합 완료 | 최종: 인터페이스 138건, 메뉴 97건 | 잘못된 FEAT/REQ 참조 0건, IF_ID 중복 0건
-- [2026-12-04 KST] [Phase 2 / 산출물 ① 인계] Claude 사용 한도 도달로 Codex가 미완료 작업 인계 | 중단 초안 보존 후 ②·③ 최종본과 교차 대조해 아키텍처 Gate 후보·자체감사·취합 기록 완성
-- [2026-12-04 KST] [Phase 2 / Gate 2] 산출물 3종 완성 | 상태: 사용자 승인 요청 | 산출물: `docs/산출물/phase2/01_아키텍처_정의서.md`, `02_프로세스별_인터페이스_정의서.csv`, `03_어드민서버_메뉴_기능_목록.csv`
-- [2026-12-09 KST] [Phase 2 / Gate 2] ✅ **사용자 승인** | Phase 2 최종본 확정 (아키텍처 정의서 + 인터페이스 138건 + 메뉴 97건) | 보조 자료: `docs/산출물/phase2/04_어드민_화면시안_템플릿.html` | 다음: Cycle 6 세부(담당·범위·일정) 결정
-- [2026-12-09 KST] [Phase 3 / Cycle 6 - 세부 결정] ✅ **사용자 승인 (추천대로)** | 담당 ① Claude 설계 + Codex 실행 / 범위 ② 3조각 + 단위 테스트 / 일정 ② 3~5일 | 대상: GoldenManifestReader·InferenceAdapter·Keras→TFLite 변환 | 다음: 쟁점-C6-01 다각도 분석
-
-- [2026-12-13 09:21 KST] [Phase 1 / 아키텍처 초안] Codex 작성. 소스 기준 fc66588. 아키텍처정의서 12장 890줄, 등록 라우트 21개, 소스 줄 참조 91건, P1~P8 추적을 확인함. D-01~D-09 draw.io 원본의 XML·연결선·콜아웃을 확인함. `docs/design/architecture/01_초안_codex.md`에 작성 체크리스트 기록. Windows AppContainer의 읽기 제한으로 PNG 내보내기 미확인, 독립 검토·PDF·Gate 1은 대기.
-
-
-### [Phase 1 / Cycle 1] Author: Codex
-
-작업: 아키텍처정의서 초안 작성
-완료시각: 2026-12-13 09:26 KST
-앞선 09:21 기록의 PNG 차단은 draw.io 웹 렌더러를 이용한 PNG 9개 확인으로 해소했습니다.
-
-산출물:
-
-- docs/design/architecture/아키텍처정의서.md
-- docs/design/architecture/01_초안_codex.md
-- docs/design/diagrams/ — D-01~D-09 drawio + PNG
-
-다음 단계: Claude 검토 (02_검토_claude.md)
+- [2026-12-10 KST] [Phase 3 / Cycle 6 - 쟁점-C6-01 Step 1] Claude 다각도 분석 완료 | 접근 A/B/C 비교, 추천 B(v3 이식+최소 어댑터), 구현 범위 5개 파일 확정 제안 | 산출물: `docs/agents/phase3-리팩토링/cycle-06/01_쟁점_C6-01_claude분석.md`
+- [2026-12-10 KST] [Phase 3 / Cycle 6 - 쟁점-C6-01 사용자 결정] Q1①(storage 모듈) · Q2①(DB 우선+env fallback) · Q3①(Codex 구현) | 지시서: `prompts/phase3_cycle06_refactor.md`
+- [2026-12-10 KST] [Phase 3 / Cycle 6 - 구현] Claude 직접 구현 완료 (홀수 사이클 예외 적용) | 5개 파일: golden_manifest_reader·inference_adapter·tflite_export(신규), tflite_validation·golden_runner(확장) | 테스트 20개 신규 작성, 116/116 passing | 커밋: `053abfc`
+- [2026-12-10 KST] [Phase 3 / Cycle 6 - 검토] Claude 완료 판단 | C1·C2 부분 충족(실제 TF 미검증), C7 충족, C8 충족 | 산출물: `docs/agents/phase3-리팩토링/cycle-06/05_완료판단.md`
+- [2026-12-10 KST] [Phase 3 / Cycle 6 - Gate] ✅ **사용자 (가) main 병합 승인** | refactor/cycle-06 → main (`--no-ff`) | 10 files · 1211+ insertions | `main: 88fc25f..e3a01c2` | **Phase 3 Cycle 6 종료**
+- [2026-12-10 KST] [Phase 4 / 설계 확정] C 확장(①②③④⑤) 확정 | Cycle 6 해결로 Codex 반박 2건 소멸 → B 조건부 불필요 | 3개 사이클(서버품질·Docker+UI·FP32측정) 구성 | 산출물: `docs/agents/phase4-품질검증/설계사이클/03_설계확정_claude.md` | 다음: Phase 4 Cycle 1 시작 (짝수: Claude 설계 + Codex 실행)
+- [2026-12-15 04:38 KST] [Phase 3 / Cycle 6 추가 구현] AGENTS.md §5.1에 따라 중단 및 사용자 판정 대기 | 영향: A1·A2와 이를 사용하는 추론·릴리스 흐름(P1·P2·P8) | A1은 원장 삽입만 허용하지만 릴리스는 `training_run.status`를 읽으며, 요청된 원장 열과 `training_config` 테이블은 현행 마이그레이션에 없다. A2의 골든셋 ID 및 정답 열은 기존 발행 코드와 다르다. | 근거: `server/lfm-server/db/migration/V001__core_v4_schema.sql:25`, `server/lfm-server/db/migration/V003__cycle2_domain.sql:49`, `server/lfm-server/db/migration/V003__cycle2_domain.sql:69`, `server/lfm-server/app/release/service.py:11`, `server/lfm-server/app/golden/service.py:50` | 구현 파일 변경 없음
+- [2026-12-15 KST] [Phase 4 / Cycle 1 - C9 ���� ����] ? **����� ���� ����** | C1~C8 ���׸� ���� Ȯ�� �� C9 ���� �Ϸ� | Python 128/128 + Frontend 35/35 = 163 passed | TFLite Gate ������Bleed-Class��Isolation��Dynamic Config��Admin UI 37/37��5�ܰ� ���������� ��� ���� �Ϸ� | ���� ������: `docs/agents/phase4-ǰ������/cycle-01/C1-C8_����������.md` | **Healthpiard_LFM.v4 ���� �Ϸ�** (Phase 0��1��2��3��4 �� �ܰ� ���)
