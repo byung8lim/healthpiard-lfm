@@ -1,72 +1,145 @@
-"""Keras·TFLite 모델 로드·추론 어댑터; Phase 2 §4.1·§4.7, P1.
-
-v3 reference/healthpiard-lfm.v3/server/lfm-server/app/trainer/export.py:21-38 로직 이식.
-"""
+"""Shared Keras and TFLite inference for the frozen preprocessing contract (P1)."""
 from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
+
 import numpy as np
+
+from app.golden.manifest_reader import GoldenItem
+from .golden_runner import evaluate_golden
+from .preprocess_contract import preprocess_image
+
+
+@dataclass(frozen=True)
+class EvaluationResult:
+    top1: float
+    top3: float
+    support: int
+    per_class: dict
+    confusion_matrix: list
 
 
 class InferenceAdapter:
+    def __init__(
+        self,
+        model_path: str,
+        model_type: Literal["keras", "tflite"],
+        *,
+        metadata: dict | None = None,
+        storage=None,
+        config: dict | None = None,
+        session=None,
+    ):
+        if model_type not in ("keras", "tflite"):
+            raise ValueError(f"Unsupported model type: {model_type}")
+        if metadata is None:
+            metadata = json.loads(Path(f"{model_path}.json").read_text(encoding="utf-8"))
+        self.classes = tuple(metadata["class_version_ids"])
+        if not self.classes or len(set(self.classes)) != len(self.classes):
+            raise ValueError("Model class map must contain unique class IDs")
+        self.contract = metadata["preprocess_contract"]
+        self.output_kind = metadata.get("output_kind", "probabilities")
+        self.storage = storage
+        if config is None and session is not None:
+            from app.config.repository import ConfigRepository
+
+            repo = ConfigRepository(session)
+            version = repo.latest("evaluation")
+            if version:
+                config = {entry.key: entry.value for entry in repo.entries(version.version_id)}
+        self.threshold = (config or {}).get("confidence_threshold")
+        if self.threshold is not None and not 0 <= self.threshold <= 1:
+            raise ValueError("Confidence threshold must be between zero and one")
+        self.model_type = model_type
+        self.model = self.load_keras(model_path) if model_type == "keras" else self.load_tflite(model_path)
+
+    def _scores(self, image_bytes: bytes) -> dict[str, float]:
+        array = preprocess_image(image_bytes, self.contract)
+        infer = self.infer_keras if self.model_type == "keras" else self.infer_tflite
+        scores = np.asarray(infer(self.model, array), dtype=np.float64)
+        if scores.shape != (len(self.classes),) or not np.isfinite(scores).all():
+            raise ValueError("Model output does not match the class map")
+        if self.output_kind == "logits":
+            scores = np.exp(scores - scores.max())
+            scores /= scores.sum()
+        elif self.output_kind != "probabilities" or np.any((scores < 0) | (scores > 1)):
+            raise ValueError("Invalid model probabilities")
+        return dict(zip(self.classes, map(float, scores)))
+
+    def predict(self, image_bytes: bytes) -> dict[str, float]:
+        return self._scores(image_bytes)
+
+    def run_golden_evaluation(
+        self, golden_items: list[GoldenItem], preprocess_contract: dict
+    ) -> EvaluationResult:
+        if preprocess_contract != self.contract:
+            raise ValueError("Golden preprocessing contract differs from model contract")
+        if self.storage is None or not golden_items:
+            raise ValueError("Golden evaluation requires storage and samples")
+        predictions = []
+        top3 = 0
+        for item in golden_items:
+            scores = self.predict(item.read(self.storage))
+            ranked = sorted(scores, key=scores.__getitem__, reverse=True)
+            eligible = self.threshold is None or scores[ranked[0]] >= self.threshold
+            predictions.append((item.class_version_id, ranked[0] if eligible else "__abstained__"))
+            top3 += eligible and item.class_version_id in ranked[:3]
+        result = evaluate_golden(predictions)
+        return EvaluationResult(
+            result["top1"], top3 / len(predictions), result["support"],
+            result["per_class"], result["confusion_matrix"],
+        )
+
     @staticmethod
     def load_keras(keras_path: str):
-        """Keras 모델 로드 (추론 전용, compile=False)."""
-        try:
-            import tensorflow as tf
-        except ImportError as e:
-            raise ImportError("tensorflow가 필요합니다") from e
-        import os
-        os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
+        import tensorflow as tf
+
         return tf.keras.models.load_model(keras_path, compile=False)
 
     @staticmethod
     def load_tflite(tflite_path: str):
-        """TFLite Interpreter 로드 및 텐서 할당."""
-        try:
-            import tensorflow as tf
-        except ImportError as e:
-            raise ImportError("tensorflow가 필요합니다") from e
-        interp = tf.lite.Interpreter(model_path=str(tflite_path), num_threads=2)
-        interp.allocate_tensors()
-        return interp
+        import tensorflow as tf
+
+        interpreter = tf.lite.Interpreter(model_path=str(tflite_path))
+        interpreter.allocate_tensors()
+        return interpreter
 
     @staticmethod
     def validate_shapes(model, interp, image_size: int) -> None:
-        """Keras 모델과 TFLite Interpreter의 입출력 shape·dtype 일치 검증.
-
-        v3 export.py:35-38 블록 이식.
-        """
         input_detail = interp.get_input_details()[0]
         output_detail = interp.get_output_details()[0]
-        expected_shape = (image_size, image_size, 3)
-        actual_shape = tuple(input_detail["shape"][1:])
-        if actual_shape != expected_shape:
-            raise RuntimeError(
-                f"TFLite 입력 shape 오류: 기대 {expected_shape}, 실제 {actual_shape}"
-            )
+        if tuple(input_detail["shape"][1:]) != (image_size, image_size, 3):
+            raise RuntimeError("Unexpected TFLite input shape")
         if input_detail["dtype"] != np.float32 or output_detail["dtype"] != np.float32:
-            raise RuntimeError(
-                f"float32 입출력이 필요합니다: "
-                f"입력={input_detail['dtype']}, 출력={output_detail['dtype']}"
-            )
-        keras_classes = int(model.output_shape[-1])
-        tflite_classes = int(output_detail["shape"][-1])
-        if keras_classes != tflite_classes:
-            raise RuntimeError(
-                f"클래스 수 불일치: Keras {keras_classes}, TFLite {tflite_classes}"
-            )
+            raise RuntimeError("Expected float32 TFLite input and output")
+        if model.output_shape[-1] != output_detail["shape"][-1]:
+            raise RuntimeError("Keras and TFLite class counts differ (클래스 수 불일치)")
 
     @staticmethod
     def infer_keras(model, array: np.ndarray) -> np.ndarray:
-        """단일 이미지 배열 → Keras logits (1차원 np.ndarray)."""
-        batch = np.expand_dims(array, 0).astype(np.float32)
-        return np.asarray(model(batch, training=False))[0]
+        return np.asarray(model(array[None].astype(np.float32), training=False))[0]
 
     @staticmethod
     def infer_tflite(interp, array: np.ndarray) -> np.ndarray:
-        """단일 이미지 배열 → TFLite logits (1차원 np.ndarray)."""
         input_detail = interp.get_input_details()[0]
         output_detail = interp.get_output_details()[0]
-        batch = np.expand_dims(array, 0).astype(np.float32)
-        interp.set_tensor(input_detail["index"], batch)
+        batch = array[None].astype(np.float32)
+        dtype = input_detail["dtype"]
+        if np.issubdtype(dtype, np.integer):
+            scale, zero = input_detail["quantization"]
+            if scale <= 0:
+                raise ValueError("Invalid TFLite input quantization")
+            bounds = np.iinfo(dtype)
+            batch = np.clip(np.rint(batch / scale + zero), bounds.min, bounds.max)
+        interp.set_tensor(input_detail["index"], batch.astype(dtype))
         interp.invoke()
-        return interp.get_tensor(output_detail["index"])[0]
+        output = interp.get_tensor(output_detail["index"])[0]
+        if np.issubdtype(output.dtype, np.integer):
+            scale, zero = output_detail["quantization"]
+            if scale <= 0:
+                raise ValueError("Invalid TFLite output quantization")
+            output = (output.astype(np.float32) - zero) * scale
+        return output

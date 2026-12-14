@@ -4,12 +4,13 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root-password}
       MYSQL_DATABASE: lfm
+      MYSQL_ROOT_HOST: "%"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./mysql-init/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
       - ../server/lfm-server/db/migration:/migrations:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-local-root-password}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${MYSQL_ROOT_PASSWORD:-local-root-password}"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -17,13 +18,26 @@ services:
     build: ../server/lfm-server
     environment:
       DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-local-root-password}@mysql:3306/lfm
+      LFM_STORAGE_ROOT: /storage
       API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-60}
       CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-*}
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.local}
     depends_on:
       mysql: { condition: service_healthy }
+    volumes:
+      - ${LFM_STORAGE_DIR:-./storage}:/storage
     ports: ["8000:8000"]
-    command: ["sh", "-c", "for f in /migrations/V*.sql; do mysql -h mysql -uroot -p$$MYSQL_ROOT_PASSWORD lfm < $$f; done; python -m scripts.bootstrap_all && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    command: ["sh", "-c", "python -m scripts.bootstrap_all && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+  training-worker:
+    build: ../server/lfm-server
+    environment:
+      DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-local-root-password}@mysql:3306/lfm
+      LFM_STORAGE_ROOT: /storage
+    volumes:
+      - ${LFM_STORAGE_DIR:-./storage}:/storage
+    depends_on:
+      mysql: { condition: service_healthy }
+    command: ["python", "-m", "app.training.worker"]
   admin-frontend:
     image: node:22-alpine
     working_dir: /app

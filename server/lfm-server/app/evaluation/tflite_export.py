@@ -33,4 +33,7 @@ def convert_keras_to_float32_tflite(keras_path: str, output_path: str) -> int:
     temp.write_bytes(tflite_bytes)
     os.replace(temp, p)
 
+    source_metadata = Path(f"{keras_path}.json")
+    if source_metadata.is_file():
+        Path(f"{output_path}.json").write_bytes(source_metadata.read_bytes())
     return len(tflite_bytes)

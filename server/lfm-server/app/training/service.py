@@ -19,9 +19,14 @@ def create_run(session:Session,snapshot_id:str,config_version_id:str,phase_plan:
     seedkey=hashlib.sha256(f"{snapshot_id}:{config_version_id}:{phase_plan}:{seed}:{trigger_reason}".encode()).hexdigest()
     prior=session.execute(text("SELECT entity_id FROM pipeline_run_ledger WHERE idempotency_key=:key AND entity_type='training_run' LIMIT 1"),{"key":idempotency_key}).scalar()
     if prior:return prior
-    TrainingRepository(session).create({"id":rid,"snapshot":snapshot_id,"config":config_version_id,"bound":now,"cycle":cycle_id,"iteration":1,"parent":parent_run_id,"phases":{"pretrain":"pending","integrate":"pending"},"checkpoints":{},"plan":phase_plan,"trigger":trigger_reason,"source_run":source_run_id,"source_hash":None,"backbone":None,"approval":exclusion_approval_event_id,"targets":target_class_version_ids,"merge":source_merge_version_id,"impact":source_impact_report_id})
+    source_hash = None
+    if source_run_id:
+        source_hash = session.execute(text(
+            "SELECT model_artifact_hash FROM training_run WHERE run_id=:id AND status IN ('succeeded','evaluated')"
+        ), {"id": source_run_id}).scalar()
+    TrainingRepository(session).create({"id":rid,"snapshot":snapshot_id,"config":config_version_id,"bound":now,"cycle":cycle_id,"iteration":1,"parent":parent_run_id,"phases":{"pretrain":"pending","integrate":"pending"},"checkpoints":{},"plan":phase_plan,"trigger":trigger_reason,"source_run":source_run_id,"source_hash":source_hash,"backbone":None,"approval":exclusion_approval_event_id,"targets":target_class_version_ids,"merge":source_merge_version_id,"impact":source_impact_report_id})
     session.execute(text("INSERT INTO config_version_propagation_sample(sample_id,version_id,consumer_type,bound_at,propagation_seconds) VALUES(:id,:version,'trainer',:bound,:seconds)"),{"id":str(uuid4()),"version":config_version_id,"bound":now,"seconds":max((now-cfg).total_seconds(),0)})
-    session.execute(text("INSERT INTO pipeline_run_ledger(ledger_id,run_id,entity_type,entity_id,from_state,to_state,event_type,trigger_reason,actor_type,trigger_name,occurred_at,idempotency_key) VALUES(:id,:run,'training_run',:entity,NULL,'queued','run_created',:reason,'user',:trigger,:now,:key)"),{"id":str(uuid4()),"run":rid,"entity":rid,"reason":trigger_reason,"trigger":requested_by,"now":now,"key":idempotency_key})
+    session.execute(text("INSERT INTO pipeline_run_ledger(ledger_id,run_id,entity_type,entity_id,from_state,to_state,actor_type,trigger_name,occurred_at,idempotency_key) VALUES(:id,:run,'training_run',:entity,NULL,'queued','user',:trigger,:now,:key)"),{"id":str(uuid4()),"run":rid,"entity":rid,"trigger":requested_by,"now":now,"key":idempotency_key})
     return rid
 def trigger_bleed_exclusion_retrain(session:Session,exclusion_approval_event_id:str,phase_plan:str="classifier_only_finetune",**kwargs)->str:
     """승인된 Bleed 제외를 새 학습으로 잇는다. Phase 2 §4.3/§9.1."""
