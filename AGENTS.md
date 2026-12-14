@@ -88,7 +88,7 @@
 
 ### 4.2 Phase 2 (아키텍처 문서) 필수 포함 항목
 1. System Component Diagram & Responsibilities
-2. Step-by-Step Data Pipeline 명세 (Inputs, Outputs, Storage Path, Admin APIs)
+2. Step-by-Step Data Pipeline 명세 (Inputs, Outputs, Storage Path, Admin APIs, **Admin UI 화면 목록 및 `docs/design/` 참조 경로**)
 3. Data Schema (Class, Image, Isolation Repository, Snapshot, Model Artifacts, Release Meta)
 4. Evaluation Engine (Confusion Matrix 기반 Bleed-Class 자동 탐지, TFLite PTQ 변환 검증)
 5. Requirement Traceability Matrix (P1~P8 vs. Architecture Components)
@@ -96,6 +96,16 @@
 ---
 
 ## 5. 리팩토링 워크플로 (Phase 3)
+
+### 5.0 UI 구현 사이클 의무 조항 (Must)
+
+UI 컴포넌트 구현을 포함하는 사이클은 아래 조건을 모두 충족해야 완료로 선언할 수 있다.
+
+1. **설계 자산 참조 의무**: `docs/design/diagrams/wf_*.png` (화면별 와이어프레임) 및 `docs/design/pdf/화면목록_및_기능정의.xlsx` (화면 목록)를 사이클 시작 전 반드시 확인한다.
+2. **전량 구현 의무**: 화면 목록에 정의된 화면을 전부 구현하거나, 미구현 화면을 완료 판단 보고에 목록으로 열거해야 한다. "스캐폴드 배치" 상태는 "UI 구현 완료"로 보고할 수 없다.
+3. **검토자 대조 의무**: 완료 판단 시 검토자는 화면 목록 대비 구현 파일 수를 명시하고, 스텁·TODO 포함 여부를 확인한다.
+
+---
 
 한 사이클 = **리팩토링 수행 → 검토/제안 → 리팩토링 재수행 → 최종 검토 → 완료 판단**
 
@@ -107,6 +117,10 @@
 - 승인된 아키텍처의 모듈 단위로 작업을 분할 진행합니다.
 - 사이클별 독립 Git 브랜치를 생성하고 커밋을 유지합니다 (`refactor/cycle-01`, `refactor/cycle-02` 등).
 - 각 사이클 완료 시 6절의 완료 판단 기준표(C1~C9)를 업데이트하여 보고합니다.
+- UI를 포함하는 사이클의 완료 판단 보고에는 다음을 포함해야 한다:
+  - `docs/design/pdf/화면목록_및_기능정의.xlsx` 대비 구현 화면 수 (예: 37개 중 N개)
+  - 미구현 화면 목록 (없으면 "없음"으로 명시)
+  - 각 구현 화면의 스텁·TODO 포함 여부
 
 ### 5.1 아키텍처 일관성 결함 발견 시 긴급 절차 (Must)
 
@@ -137,7 +151,7 @@
 | **C3** | Dynamic Configuration | 어드민 서버 재배포 없이 설정값 변경 시 차기 실행 파이프라인 즉시 반영 | P2 |
 | **C4** | Bleed-Class 자동 탐지 및 제외 | Bleed-Class 알고리즘 작동 확인 및 릴리스 후보 자동 제외 검증 | P3, P4 |
 | **C5** | 격리 저장소 (Isolation Storage) | 노이즈/간섭 이미지 격리 저장 및 회귀 검증 데이터셋 재활용 검증 | P5, P6 |
-| **C6** | 어드민 간섭 시각화 & 이미지 관리 | 간섭 행렬 조회 및 문제 이미지 매핑 API/UI 동작 확인 | P7 |
+| **C6** | 어드민 UI 화면 구현 완료율 + 간섭 시각화 & 이미지 관리 | `docs/design/pdf/화면목록_및_기능정의.xlsx` 대비 구현 화면 수 1:1 대조 ≥ 100%; 각 화면은 와이어프레임 레이아웃과 시각적으로 대응; 간섭 행렬 조회 및 문제 이미지 매핑 API/UI 동작 확인 | P7 |
 | **C7** | 파이프라인 일치성 | 파이프라인 구현체가 Phase 2 아키텍처 명세와 100% 일치 | P8 |
 | **C8** | 코드 & 품질 기준 | 전체 Unit/Integration Test 통과, `필수` 제안 미해결 0건, 출처 명시 100% | 공통 |
 | **C9** | 사용자 최종 승인 | C1~C8 충족 확인 후 사용자 최종 승인 | 공통 |
@@ -191,6 +205,12 @@ docs/agents/
       04_검토_<reviewer>.md
       05_완료판단.md
   log.md   <-- 오케스트레이터가 사이클 진행 상태, 역할, 승인 여부를 타임스탬프와 함께 기록
+
+docs/design/                          # ★ UI 구현 사이클 필수 참조 자산
+  diagrams/                           # 화면별 PNG 와이어프레임 (wf_NN_*.png, 2400×1600)
+  pdf/
+    어드민_화면설계_v1.0.pdf           # 통합 화면 설계서 (37개 화면 명세)
+    화면목록_및_기능정의.xlsx          # 화면 ID·명칭·라우트·주요 기능 목록
 ```
 
 ---
@@ -203,6 +223,12 @@ codex exec --sandbox read-only -o docs/agents/phaseX/cycle-NN/filename.md - < pr
 
 # 코드 리팩토링 및 구현 (Workspace-Write 샌드박스 실행)
 codex exec --sandbox workspace-write - < prompts/refactor_prompt.md
+
+# UI 구현 (승인 화면 목록 전량 구현, 와이어프레임 필수 참조)
+# ※ prompts 파일에 반드시 화면 목록과 와이어프레임 경로를 명시할 것
+# 화면 목록: docs/design/pdf/화면목록_및_기능정의.xlsx
+# 와이어프레임: docs/design/diagrams/wf_*.png (총 37개)
+codex exec --sandbox workspace-write - < prompts/phase3_cycleNN_ui.md
 
 # 기존 컨텍스트 이어서 진행
 codex exec resume --last "검토 문서 02_검토_claude.md의 제안을 반영하여 재작성 수행"
