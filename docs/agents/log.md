@@ -66,3 +66,6 @@
 - [2026-12-02 KST] [AGENTS.md 개정] §5.1 "아키텍처 일관성 결함 발견 시 긴급 절차" 신설 (작업중단 → 리팩토링 → 아키텍처 재설계 → Phase/태스크 재정의 → 진행). 판정 기준(설계 일관성 결함 vs 실행 누락) 포함
 - [2026-12-02 KST] [Phase 3 / Cycle 6 - 신설] Phase 3 보완 사이클. 보완 대상: GoldenManifestReader(§4.1), InferenceAdapter(§4.1·§4.7), Keras→TFLite Float32 변환(§2.6). 참고 기준선: `reference/healthpiard-lfm.v3/server/lfm-server/app/trainer/export.py:22-38,43-72` | 다음: 쟁점-C6-01(담당·범위·일정) 다각도 분석
 - [2026-12-15 KST] [AGENTS.md 개정 / UI 준수 조항] Phase 3 Cycle 5 Admin UI 사건 사후 분석 → Claude·Codex 병렬 보완 제안 → 오케스트레이터 취합(T1~T6) → 사용자 승인 → AGENTS.md 반영. 개정 위치: §4.2·§5.0 신설·§5 완료판단·§6 C6·§9·§10. 커밋: `1832ca6` | 산출물: `docs/agents/agents-개선/`
+- [2026-12-15 KST] [AGENTS.md 개정 / 단계별 품질 가이드] 개념설계·아키텍처·상세설계·구현_테스트 단계별 별도 AGENTS.md 파일 작성 (Claude·Codex 양측 제안 취합). 커밋: `b077a70` | 산출물: `docs/agents/agents-개선/proposal/` + `C:\dev\workspace\healthpiard-lfm.v4\proposal\` (PDF 포함)
+- [2026-12-15 KST] [개발 수행 계획 작성] Block A~E WBS·마일스톤 M1~M5·리스크·Cycle 배정 포함 계획서 작성. 커밋: `7a1c35a` | 산출물: `docs/agents/개발수행계획.md`
+- [2026-12-15 KST] [Phase 3 / Cycle 6 - A1 선행 조사] v3 학습 워커 → v4 이식 분석 완료. 불일치 항목 10건 확정 (테이블명·PK·폴링조건·상태관리·이미지접근·JOIN경로·전처리·TF버전·클래스ID). Cycle 6 prompts 파일 작성. | 담당: Claude(오케스트레이터) | 상태: 완료 | 산출물: `docs/agents/phase3-리팩토링/cycle-06/00_A1선행조사.md`, `prompts/cycle06_A1_학습워커_구현.md`
