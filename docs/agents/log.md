@@ -65,3 +65,4 @@
 - [2026-12-02 KST] [Phase 4 설계 사이클 중단] Codex 검토에서 TFLite 변환 코드·Golden 바이트 접근 경로 부재 발견 → 설계 일관성 검증 실시 (Phase 2 §2.6·§4.1·§4.7·§5 RTM 확인) → **사용자 판정 "실행 누락"** → AGENTS.md §5.1 긴급 절차 **발동 안 함** → Phase 3 보완 사이클(Cycle 6) 신설 결정. 산출물: `02a_설계일관성검증_claude.md`
 - [2026-12-02 KST] [AGENTS.md 개정] §5.1 "아키텍처 일관성 결함 발견 시 긴급 절차" 신설 (작업중단 → 리팩토링 → 아키텍처 재설계 → Phase/태스크 재정의 → 진행). 판정 기준(설계 일관성 결함 vs 실행 누락) 포함
 - [2026-12-02 KST] [Phase 3 / Cycle 6 - 신설] Phase 3 보완 사이클. 보완 대상: GoldenManifestReader(§4.1), InferenceAdapter(§4.1·§4.7), Keras→TFLite Float32 변환(§2.6). 참고 기준선: `reference/healthpiard-lfm.v3/server/lfm-server/app/trainer/export.py:22-38,43-72` | 다음: 쟁점-C6-01(담당·범위·일정) 다각도 분석
+- [2026-12-15 KST] [AGENTS.md 개정 / UI 준수 조항] Phase 3 Cycle 5 Admin UI 사건 사후 분석 → Claude·Codex 병렬 보완 제안 → 오케스트레이터 취합(T1~T6) → 사용자 승인 → AGENTS.md 반영. 개정 위치: §4.2·§5.0 신설·§5 완료판단·§6 C6·§9·§10. 커밋: `1832ca6` | 산출물: `docs/agents/agents-개선/`
