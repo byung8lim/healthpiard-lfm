@@ -170,5 +170,8 @@ def test_golden_manifest_inference_adapter_connection(tmp_path):
     assert samples[1][0] == "dog"
 
     # InferenceAdapter 는 TF 없으면 import 에러가 나므로 여기서는 경로만 확인
-    adapter = InferenceAdapter("dummy_path.h5")
-    assert adapter._model_path == "dummy_path.h5"
+    dummy_meta = {"class_version_ids": ["cls-1", "cls-2"], "preprocess_contract": {"input_size": 224, "color_space": "RGB", "normalization": "0-1"}}
+    from unittest.mock import patch
+    with patch.object(InferenceAdapter, "load_keras", return_value=None):
+        adapter = InferenceAdapter("dummy_path.h5", "keras", metadata=dummy_meta)
+    assert adapter.model_type == "keras"

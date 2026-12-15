@@ -14,7 +14,10 @@ class RetrainingCandidateBody(BaseModel):
     approval_event_id: str
 @router.get("/{event_id}/for-verification")
 def for_verification(event_id: str, request: Request, actor: str = Depends(principal)):
-    try: return service.get_for_verification(request.app.state.services["session"], event_id, actor)
+    session = request.app.state.services.get("session")
+    if session is None:
+        raise HTTPException(503, "database unavailable")
+    try: return service.get_for_verification(session, event_id, actor)
     except ValueError as exc: raise HTTPException(404, str(exc)) from exc
 @router.get("/{event_id}/full-view")
 def full_view(event_id: str, request: Request, actor: str = Depends(principal)):
