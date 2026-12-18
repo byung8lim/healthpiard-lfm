@@ -33,10 +33,14 @@ async def lifespan(application):
     try:
         if storage_root := environ.get("LFM_STORAGE_ROOT"):
             configured["storage"] = LocalFileSystemAdapter(storage_root)
-        application.state.services = {**configured, **services}
+        # in-place 업데이트: 테스트 monkeypatch 참조가 끊어지지 않도록 기존 dict 유지
+        for k, v in configured.items():
+            if k not in services:
+                services[k] = v
         yield
     finally:
-        application.state.services = services
+        for k in configured:
+            services.pop(k, None)
         engine.dispose()
 
 app = FastAPI(title="Healthpiard LFM API", version="4.0.0", lifespan=lifespan)
