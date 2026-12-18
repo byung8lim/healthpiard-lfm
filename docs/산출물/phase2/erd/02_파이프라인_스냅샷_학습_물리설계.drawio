@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-17" version="21.0.0">
+  <diagram id="erd_02_파이프라인_스냅샷_학습_물리" name="02_파이프라인_스냅샷_학습_물리">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="dataset_snapshots_h" value="dataset_snapshots" style="swimlane;startSize=25;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="50" y="50" width="200" height="125" as="geometry"/></mxCell>
+<mxCell id="dataset_snapshots_c0" value="🔑 snapshot_id: UUID" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="dataset_snapshots_h"><mxGeometry x="0" y="25" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="dataset_snapshots_c1" value="   manifest_hash: VARCHAR(64)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="dataset_snapshots_h"><mxGeometry x="0" y="45" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="dataset_snapshots_c2" value="   class_version: INTEGER" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="dataset_snapshots_h"><mxGeometry x="0" y="65" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="dataset_snapshots_c3" value="   item_count: INTEGER" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="dataset_snapshots_h"><mxGeometry x="0" y="85" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="dataset_snapshots_c4" value="   created_at: TIMESTAMPTZ" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="dataset_snapshots_h"><mxGeometry x="0" y="105" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="pipeline_runs_h" value="pipeline_runs" style="swimlane;startSize=25;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="320" y="50" width="200" height="145" as="geometry"/></mxCell>
+<mxCell id="pipeline_runs_c0" value="🔑 run_id: UUID" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="pipeline_runs_h"><mxGeometry x="0" y="25" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="pipeline_runs_c1" value="   snapshot_id: UUID → dataset_snapshots" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="pipeline_runs_h"><mxGeometry x="0" y="45" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="pipeline_runs_c2" value="   stage: VARCHAR(30)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="pipeline_runs_h"><mxGeometry x="0" y="65" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="pipeline_runs_c3" value="   status: VARCHAR(20)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="pipeline_runs_h"><mxGeometry x="0" y="85" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="pipeline_runs_c4" value="   started_at: TIMESTAMPTZ" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="pipeline_runs_h"><mxGeometry x="0" y="105" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="pipeline_runs_c5" value="   finished_at: TIMESTAMPTZ" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="pipeline_runs_h"><mxGeometry x="0" y="125" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="training_runs_h" value="training_runs" style="swimlane;startSize=25;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="590" y="50" width="200" height="165" as="geometry"/></mxCell>
+<mxCell id="training_runs_c0" value="🔑 run_id: UUID" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="training_runs_h"><mxGeometry x="0" y="25" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="training_runs_c1" value="   snapshot_id: UUID → dataset_snapshots" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="training_runs_h"><mxGeometry x="0" y="45" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="training_runs_c2" value="   config_version: INTEGER" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="training_runs_h"><mxGeometry x="0" y="65" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="training_runs_c3" value="   model_artifact_id: UUID" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="training_runs_h"><mxGeometry x="0" y="85" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="training_runs_c4" value="   final_accuracy: FLOAT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="training_runs_h"><mxGeometry x="0" y="105" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="training_runs_c5" value="   stop_reason: VARCHAR(50)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="training_runs_h"><mxGeometry x="0" y="125" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="training_runs_c6" value="   started_at: TIMESTAMPTZ" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="training_runs_h"><mxGeometry x="0" y="145" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="e4" value="snapshot_id" style="endArrow=ERmany;startArrow=ERone;" edge="1" source="pipeline_runs_h" target="dataset_snapshots_h" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e5" value="snapshot_id" style="endArrow=ERmany;startArrow=ERone;" edge="1" source="training_runs_h" target="dataset_snapshots_h" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

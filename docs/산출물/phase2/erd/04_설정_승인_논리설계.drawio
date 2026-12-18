@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-17" version="21.0.0">
+  <diagram id="erd_04_설정_승인_논리" name="04_설정_승인_논리">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="config_versions_h" value="config_versions" style="swimlane;startSize=25;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="50" y="50" width="200" height="125" as="geometry"/></mxCell>
+<mxCell id="config_versions_c0" value="🔑 version: INTEGER" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="config_versions_h"><mxGeometry x="0" y="25" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="config_versions_c1" value="   key: VARCHAR(100)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="config_versions_h"><mxGeometry x="0" y="45" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="config_versions_c2" value="   value: TEXT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="config_versions_h"><mxGeometry x="0" y="65" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="config_versions_c3" value="   actor: VARCHAR(100)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="config_versions_h"><mxGeometry x="0" y="85" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="config_versions_c4" value="   effective_from: TIMESTAMPTZ" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="config_versions_h"><mxGeometry x="0" y="105" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="approval_events_h" value="approval_events" style="swimlane;startSize=25;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=11;" vertex="1" parent="1"><mxGeometry x="320" y="50" width="200" height="165" as="geometry"/></mxCell>
+<mxCell id="approval_events_c0" value="🔑 id: UUID" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="approval_events_h"><mxGeometry x="0" y="25" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="approval_events_c1" value="   action: VARCHAR(50)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="approval_events_h"><mxGeometry x="0" y="45" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="approval_events_c2" value="   scope_hash: VARCHAR(64)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="approval_events_h"><mxGeometry x="0" y="65" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="approval_events_c3" value="   actor: VARCHAR(100)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="approval_events_h"><mxGeometry x="0" y="85" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="approval_events_c4" value="   decision: VARCHAR(20)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="approval_events_h"><mxGeometry x="0" y="105" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="approval_events_c5" value="   reason: TEXT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="approval_events_h"><mxGeometry x="0" y="125" width="200" height="20" as="geometry"/></mxCell>
+<mxCell id="approval_events_c6" value="   decided_at: TIMESTAMPTZ" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;fontSize=9;" vertex="1" parent="approval_events_h"><mxGeometry x="0" y="145" width="200" height="20" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
